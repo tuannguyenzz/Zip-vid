@@ -1,0 +1,3 @@
+# vendor được đối chiếu mã băm từng file, script shell phải giữ LF
+/vendor/** -text
+*.sh text eol=lf

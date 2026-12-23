@@ -1,11 +1,17 @@
 {
-  "name": "lam-phim",
+  "name": "zip-vid",
   "private": true,
-  "devDependencies": {
-    "puppeteer-core": "^24.43.1"
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
   },
   "dependencies": {
     "three": "^0.186.1"
   },
-  "type": "module"
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
 }

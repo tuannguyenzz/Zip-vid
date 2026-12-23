@@ -1,0 +1,22 @@
+{
+  "id": "landlord-son",
+  "name": "Cậu Cả",
+  "description": "Con trai trưởng nhà cụ Nghị: áo the đen, khăn xếp, quần trắng, mặt tỉnh bơ",
+  "category": "people",
+  "tags": ["male", "young", "rich", "village", "1930s", "vietnamese"],
+  "height": 1.66,
+  "headCount": 4.85,
+  "girth": 1.04,
+  "belly": 0.3,
+  "faceShape": "fullCheeks",
+  "nose": 1,
+  "eyeShape": "long",
+  "browShape": "arched",
+  "browThickness": 1.1,
+  "hair": { "style": "receding", "hairline": 0.8 },
+  "top": { "sleeve": 0.94, "sleeveFlare": 0.1, "cuffs": false, "length": 0.6, "flare": 0.05, "thickness": 0.014, "collar": "standing", "placket": false, "pockets": 0 },
+  "pants": { "length": 0.95, "looseness": 0.024, "cuffs": false },
+  "shoes": "shoes",
+  "accessories": ["turban"],
+  "colors": { "skin": "#f6c9a2", "hair": "#2a1d20", "top": "#2f2f3f", "topTrim": "#4b4b62", "pants": "#fbf6ea", "shoe": "#3a2620", "headwrap": "#26263a", "headwrap2": "#4a4a6a" }
+}

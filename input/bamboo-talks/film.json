@@ -1,0 +1,55 @@
+{
+  "id": "bamboo-talks",
+  "title": "Đốt tre biết nói",
+  "style": "scifi",
+  "allowExternalTts": true,
+  "characters": {
+    "khoai": { "character": "village-farmer", "voice": "youngMan", "subtitleColor": "#ffd84d" },
+    "dot": { "character": "bamboo-segment", "voice": "mischievous", "subtitleColor": "#b6f27c" }
+  },
+  "scenes": [
+    {
+      "id": "c1",
+      "background": "forest-day",
+      "fadeIn": true,
+      "fadeOut": true,
+      "leadIn": 2.2,
+      "leadOut": 2.6,
+      "cast": [{ "actor": "khoai", "x": 0.55, "facing": -25, "emotion": "sad" }, { "actor": "dot", "x": -3, "z": 0.1, "facing": 90, "emotion": "happy" }],
+      "dialogue": [
+        { "id": "c1_01", "actor": "dot", "text": "Này anh kia! Khóc gì mà to thế?" },
+        { "id": "c1_02", "actor": "khoai", "text": "Ơ! Tre biết nói à?", "pauseBefore": 0.5 },
+        { "id": "c1_03", "actor": "dot", "text": "Biết chứ. Tôi còn biết cách giúp anh nữa cơ!", "pauseBefore": 0.4 }
+      ],
+      "events": [
+        { "at": 0, "actor": "khoai", "action": "cry", "until": "c1_01.end" },
+        { "at": 0, "actor": "khoai", "emotion": "crying" },
+        { "at": 0.3, "actor": "dot", "action": "walk", "to": [-0.55, 0.1], "speed": 1.7 },
+        { "at": "c1_01-0.1", "actor": "dot", "action": "turn", "to": 40 },
+        { "at": "c1_01", "actor": "dot", "lookAt": "khoai" },
+        { "at": "c1_01+0.1", "actor": "dot", "action": "wave", "duration": 1.7 },
+        { "at": "c1_02-0.35", "actor": "khoai", "lookAt": "dot" },
+        { "at": "c1_02-0.35", "actor": "khoai", "emotion": "surprised" },
+        { "at": "c1_02-0.3", "actor": "khoai", "action": "surprised", "duration": 1.8 },
+        { "at": "c1_03", "actor": "dot", "action": "handsOnHips", "duration": 2.6 },
+        { "at": "c1_03", "actor": "dot", "emotion": "sly" },
+        { "at": "c1_03+1.4", "actor": "khoai", "emotion": "happy" },
+        { "at": "c1_03.end+0.2", "actor": "khoai", "emotion": "laughing" },
+        { "at": "c1_03.end+0.2", "actor": "dot", "emotion": "laughing" },
+        { "at": "c1_03.end+0.2", "actor": "khoai", "action": "cheer", "duration": 2.4 },
+        { "at": "c1_03.end+0.3", "actor": "dot", "action": "cheer", "duration": 2.3 },
+        { "at": "c1_03.end+0.2", "actor": "khoai", "lookAt": "camera" },
+        { "at": "c1_03.end+0.2", "actor": "dot", "lookAt": "camera" }
+      ],
+      "shots": [
+        { "at": 0, "size": "wide", "x": -0.4, "width": 5.2, "pushIn": 0.08 },
+        { "at": "c1_01+0.1", "size": "two", "target": ["dot", "khoai"] },
+        { "at": "c1_02-0.35", "size": "close", "target": "khoai", "angle": -8, "zoom": 0.75, "offsetY": -0.2, "pushIn": 0.08 },
+        { "at": "c1_03-0.1", "size": "close", "target": "dot", "angle": 14, "zoom": 0.8 },
+        { "at": "c1_03.end+0.1", "size": "wide", "target": ["dot", "khoai"], "zoom": 1.15 }
+      ],
+      "titles": [{ "at": 0.4, "duration": 1.9, "text": "ĐỐT TRE BIẾT NÓI", "fontSize": 120, "y": 300 }],
+      "sounds": [{ "at": "c1_01", "name": "pop", "volume": 0.5 }, { "at": "c1_02-0.35", "name": "pluck", "volume": 0.5 }, { "at": "c1_03.end+0.2", "name": "sparkle", "volume": 0.4 }]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "bamboo-segment",
+  "name": "Đốt Tre",
+  "description": "Đốt tre tinh nghịch, tên ghi trên thân",
+  "category": "objects",
+  "tags": ["plant", "bamboo", "funny", "talking-object"],
+  "type": "object",
+  "shape": "bambooSegment",
+  "height": 0.82,
+  "bodyText": "Khách EU",
+  "eyeSize": 1.75,
+  "eyeShape": "round",
+  "colors": { "skin": "#8fcf5c", "trim": "#5f9f3f", "inner": "#e8f2b8", "leaf": "#4f9a3c", "limb": "#3b5a2a", "glove": "#fffdf4", "shoe": "#e0503c", "hair": "#33502a" },
+  "girth": 1.32
+}

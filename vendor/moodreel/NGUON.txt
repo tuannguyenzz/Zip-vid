@@ -1,3 +1,0 @@
-https://github.com/gnipbao/moodreel
-commit b76990331edf805b7038fa02c09c2de5c1d1158c
-Chỉ lấy phần cần dùng (tools/lay_vendor.mjs). Không sửa file trong thư mục này.

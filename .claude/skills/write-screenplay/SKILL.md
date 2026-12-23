@@ -2,12 +2,12 @@
 name: write-screenplay
 description: >-
   Write and adapt cinema-grade Chinese or overseas screenplays and verify them with
-  scripts/script_lint.py, bible_check.py, and outline_check.py.
+  scripts/script-lint.js, bible-check.js, and outline-check.js.
 ---
 
 # Write Screenplay
 
-Run `python3 scripts/script_lint.py <script.md> --mode cn|overseas --strict-staging` before delivery (enforces header/ending format, subspace splits, GEO purity, 3-tier seam markers, empty-opening guard, physical acting cues, modern-slang & AI-cliché filters, no native BGM, speech/action duration budgets).
+Run `node scripts/script-lint.js <script.md> --mode cn|overseas --strict-staging` before delivery (enforces header/ending format, subspace splits, GEO purity, 3-tier seam markers, empty-opening guard, physical acting cues, modern-slang & AI-cliché filters, no native BGM, speech/action duration budgets).
 
 ## Mode A Structure
 

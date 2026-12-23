@@ -7,56 +7,66 @@ Chỉ có hai phong cách, là hai bộ tham số của cùng một bộ dựng:
 ## Thư mục
 
 ```
+input/<film>/          người và Claude viết, có commit
+  script.md|script.txt   kịch bản
+  film.json              dàn dựng
+  characters/            nhân vật chỉ dùng cho phim này (nếu có)
+  recordings/  audio/    bản thu thật; nhạc và tiếng riêng
+output/<film>/         máy sinh ra, không commit: models/ voice/ previews/ *.mp4 *.srt
+characters/            kho nhân vật dùng chung: people/, objects/
 engine/                nhân vật, mặt, dáng, chất liệu, máy quay, phụ đề (chạy trong Chrome, three.js)
-  nhanvat/             dựng người 3D từ mô tả JSON (Python); thu_vien/ là nhân vật mẫu
+  character-builder/     dựng người 3D từ mô tả JSON (chạy trong Node)
 tools/                 mỗi bước một lệnh
-assets/                fonts, nen, vat, nhac, sfx; giấy phép ở NGUON.md
-phim/<tên>/            phim.json, nhan_vat/, giong/, ra/ (thành phẩm)
-phim/mau/              phim mẫu, dùng làm khuôn khi viết phim mới
-phim/cay-tre-tram-dot/ thành phẩm phim cũ, không dựng lại được từ repo này
-vendor/moodreel/       ghim một commit, chỉ đọc; tải lại bằng node tools/lay_vendor.mjs
+assets/                fonts, backgrounds, props, music, sfx; giấy phép ở SOURCES.md
+test/                  npm test
+vendor/moodreel/       ghim một commit, chỉ đọc; tải lại bằng node tools/fetch-vendor.js
 ```
+
+`input/sample/` là phim mẫu, dùng làm khuôn khi viết phim mới.
 
 ## Lệnh
 
-Python là `.venv/Scripts/python`, chạy từ thư mục gốc.
+Chạy từ thư mục gốc. `<film>` là tên thư mục trong `input/`.
 
 | Bước | Lệnh |
 | --- | --- |
-| Đọc kịch bản | `python tools/doc.py "kịch bản.docx" ra.md` (truyện dài: `--chuong <thư mục>`) |
-| Đổi dàn cảnh của skill kịch bản sang phim.json | `node tools/chuyen.mjs script.json --staging ... --storyboard ... --ra phim/<tên>/phim.json` |
-| Dựng mô hình | `node tools/dung.mjs phim/<tên> mo_hinh --pc toon,scifi` |
-| Bảng duyệt nhân vật | `node tools/bang_nv.mjs <mota.json> phim/<tên>/ra/mo_hinh phim/<tên>/ra/bang` rồi `node tools/bang_duyet.mjs phim/<tên>/ra/bang phim/<tên>/ra/duyet.jpg <nhân vật...>` |
-| Quét mọi động tác xem tay có lún vào thân, đầu | `node tools/kiem_dang.mjs phim/<tên>/ra/mo_hinh phim/<tên>/nhan_vat/*.json` |
-| Giọng | `python tools/giong.py phim/<tên>` |
-| Ảnh xem nhanh | `node tools/dung.mjs phim/<tên> anh deu:16` |
-| Hình nháp | `node tools/dung.mjs phim/<tên> video --khung 960x540` (thêm `--canh id` cho một cảnh) |
-| Hình bản cuối | `node tools/dung.mjs phim/<tên> video` |
-| Ghép tiếng, phụ đề .srt | `python tools/tron.py phim/<tên> --hinh <hình.mp4> --ra <phim.mp4>` |
-| Kiểm tra | `node tools/kiem.mjs phim/<tên> --mp4 <phim.mp4>` |
+| Đếm độ dài, tìm chỗ trống | `node tools/read-script.js <file>` (truyện dài: `--chapters <thư mục>`) |
+| Tìm nhân vật trong kho | `node tools/list-characters.js [từ khóa]` |
+| Đổi dàn cảnh của skill kịch bản sang film.json | `node tools/convert-storyboard.js <film> <script.json> --staging ... --storyboard ...` |
+| Dựng mô hình | `node tools/build-characters.js <film> --style toon,scifi` |
+| Bảng duyệt nhân vật | `node tools/character-sheet.js <film>` → `previews/characters.jpg` |
+| Quét mọi động tác xem tay có lún vào thân, đầu | `node tools/check-poses.js <film>` |
+| Giọng | `node tools/voice.js <film>` |
+| Ảnh xem nhanh | `node tools/render.js <film> stills even:16` |
+| Hình nháp | `node tools/render.js <film> video --size 960x540` (thêm `--scene id` cho một cảnh) |
+| Hình bản cuối | `node tools/render.js <film> video` |
+| Ghép tiếng, phụ đề .srt | `node tools/mix.js <film>` |
+| Kiểm tra | `node tools/check-film.js <film> --mp4 <phim.mp4>` |
+| Test | `npm test` |
 
-Mô hình và giọng không đổi thì tự bỏ qua. Xem trực tiếp bằng trình duyệt: `engine/phim.html?phim=/phim/<tên>/phim.json&xem`.
+Mô hình và giọng không đổi thì tự bỏ qua. Xem trực tiếp bằng trình duyệt: `engine/film.html?film=<film>&play`.
 
-## Skill và công cụ kèm theo
+## Skill
 
-- `.claude/skills/lam-phim` là quy trình chính. Năm skill kịch bản còn lại lấy từ ngoài, ghim phiên bản, không sửa (`.claude/skills/NGUON.md`).
-- MCP `headroom` (`.mcp.json`, chạy từ `.venv-headroom/`): nén log hoặc JSON dài bằng `headroom_compress`, lấy lại nguyên văn bằng `headroom_retrieve`. Đã tắt gửi số liệu. Không dùng `headroom wrap`, `proxy`, `learn`.
-- Dựng lại môi trường: `python -m venv .venv`, cài các gói trong `pyproject.toml`; `npm install`; `node tools/lay_vendor.mjs`.
+`.claude/skills/make-film` là quy trình chính. Sáu skill kịch bản còn lại lấy từ ngoài, ghim phiên bản; chỗ khác bản gốc ghi ở `.claude/skills/SOURCES.md`.
 
 ## Quy ước
 
 - **Dừng cho người dùng duyệt ba lần:** tạo hình nhân vật, cảnh mẫu có tiếng, bản nháp toàn phim. Không dừng ở khâu lời thoại.
-- Giọng đọc là đồng hồ: viết mốc theo câu thoại (`"c1_02+0.4"`, `"c1_02.het"`, `"het-1"`), tránh số giây cố định. Cách viết đầy đủ ở đầu `engine/thoi_gian.js`.
-- Lời thoại được gửi tới máy chủ TTS bên thứ ba. Hỏi người dùng về nội dung mật rồi mới đặt `"gui_loi_thoai_ra_ngoai": true`. Bản thu thật đặt ở `giong/thu_am/<id>.wav` sẽ được dùng thay giọng máy.
-- Chỉ có hai giọng Việt gốc (nam, nữ); các vai khác nhau nhờ chỉnh cao độ, tốc độ (bảng `GIONG` trong `tools/giong.py`).
-- Nhạc Kevin MacLeod phải ghi nguồn trên phim (`"kieu": "nguon"` trong `chu`).
+- Chỉ dùng JavaScript (Node 20+, ES module). Đặt tên tiếng Anh: file, thư mục, id nhân vật `kebab-case`; hàm, trường JSON `camelCase`; class `PascalCase`. Biến cục bộ tiếng Việt trong `engine/` là code cũ, không cần đổi.
+- Giọng đọc là đồng hồ: viết mốc theo câu thoại (`"c1_02+0.4"`, `"c1_02.end"`, `"end-1"`), tránh số giây cố định. Cách viết đầy đủ ở đầu `engine/timeline.js`.
+- Lời thoại được gửi tới máy chủ TTS bên thứ ba. Hỏi người dùng về nội dung mật rồi mới đặt `"allowExternalTts": true`. Bản thu thật đặt ở `input/<film>/recordings/<id>.wav` sẽ được dùng thay giọng máy.
+- Xóa `output/` là mất luôn giọng đã tạo, lần sau phải gọi lại máy chủ TTS.
+- Chỉ có hai giọng Việt gốc (nam, nữ); các vai khác nhau nhờ chỉnh cao độ, tốc độ (bảng `VOICES` trong `tools/voice.js`).
+- Nền có gió: `"wind": 0..1` ở cảnh; thiêu thân: `"moths": [[x, y, số con]]` theo tọa độ ảnh nền, hoặc `"moths": 5` ở đạo cụ. Đạo cụ cầm tay: `anchor` là điểm trên ảnh khớp vào bàn tay. Màu đêm phủ lên nhân vật: `lightColor`; đứng cao hơn mặt đất: `y` trong `cast`; nền của phong cách kia: `backgroundStyle` ở đầu phim. Tiếng nền chạy chồng dưới nhạc: `"layer": true` trong `music`.
+- Nhạc Kevin MacLeod phải ghi nguồn trên phim (`"kind": "credit"` trong `titles`).
 - Sau mỗi lần sửa hình, mở ảnh ra xem; lệnh chạy xong chưa chứng minh hình đúng.
-- Máy 8 GB RAM, không card rời: mỗi lúc chỉ chạy một lệnh dựng.
+- Mỗi lúc chỉ chạy một lệnh dựng hình.
 
 ## Bẫy đã gặp
 
-- Động tác chạm mặt, chạm tóc phải đặt `dau: 1` (điểm tính theo đầu, tay đi theo khi đầu cúi). Sửa hay thêm động tác xong thì chạy `kiem_dang.mjs` và xem cận cảnh: `engine/bang.html?...&loai=can&lam=<động tác>`. Từng bị lỗi ngón tay chọc vào đầu làm mắt hiện trên mu bàn tay.
+- Động tác chạm mặt, chạm tóc phải đặt `dau: 1` (điểm tính theo đầu, tay đi theo khi đầu cúi). Sửa hay thêm động tác xong thì chạy `check-poses.js` và xem cận cảnh: `engine/sheet.html?...&view=closeup&action=<động tác>`. Từng bị lỗi ngón tay chọc vào đầu làm mắt hiện trên mu bàn tay.
 - Tay áo là khối riêng, không nhập vào thân áo; nhập vào thì giơ tay sẽ kéo thành gai.
-- Mốc thân người tính theo khoảng hông–vai (`T`, `yt()` trong `nguoi.py`), không theo chiều cao tuyệt đối, vì đầu to nhỏ khác nhau.
-- Mọi thứ trong `render(t)` phải là hàm của `t`. `kiem.mjs` tua xuôi, tua ngược và so ảnh để bắt lỗi này.
+- Mốc thân người tính theo khoảng hông–vai, không theo chiều cao tuyệt đối, vì đầu to nhỏ khác nhau (`engine/character-builder/person.js`).
+- Mọi thứ trong `render(t)` phải là hàm của `t`. `check-film.js` tua xuôi, tua ngược và so ảnh để bắt lỗi này.
 - Dùng FFmpeg cài bằng winget; các công cụ tự tìm, hoặc đặt biến `FFMPEG`.

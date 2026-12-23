@@ -1,0 +1,22 @@
+{
+  "id": "amateur-detective",
+  "name": "Trinh",
+  "description": "Thám tử nghiệp dư thời 1930: áo choàng kaki thắt đai, mũ phớt nâu, ria mỏng, mặt lúc nào cũng hầm hầm",
+  "category": "people",
+  "tags": ["male", "young", "city", "1930s", "vietnamese", "detective", "comic"],
+  "height": 1.7,
+  "headCount": 4.9,
+  "girth": 0.94,
+  "shoulders": 1.04,
+  "faceShape": "long",
+  "nose": 1.25,
+  "eyeShape": "upturned",
+  "browShape": "bushy",
+  "browThickness": 1.45,
+  "hair": { "style": "short", "bangs": 0 },
+  "top": { "sleeve": 0.95, "sleeveFlare": 0.06, "cuffs": true, "length": 0.56, "flare": 0.045, "thickness": 0.018, "collar": "folded", "placket": true, "buttons": 4, "pockets": 0 },
+  "pants": { "length": 0.97, "looseness": 0.016, "cuffs": false },
+  "shoes": "shoes",
+  "accessories": ["fedora", "waistSash",{"name": "mustache", "goatee": false}],
+  "colors": { "skin": "#efbd95", "hair": "#231a1e", "top": "#c9a468", "topTrim": "#a07c45", "pants": "#4a4250", "shoe": "#4a2c1c", "sole": "#231712", "hat": "#7a4e2d", "hatRim": "#3a2420", "waistSash": "#8a6535", "waistSashAlt": "#8a6535", "button": "#5a3a22" }
+}

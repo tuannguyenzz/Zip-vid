@@ -1,0 +1,23 @@
+{
+  "id": "timid-writer",
+  "name": "Tôi (nhà văn)",
+  "description": "Nhà văn trẻ nhút nhát thời 1930: sơ mi trắng, cà vạt đỏ sẫm, quần tây nâu, kính tròn",
+  "category": "people",
+  "tags": ["male", "young", "city", "1930s", "vietnamese", "writer", "comic"],
+  "height": 1.62,
+  "headCount": 4.8,
+  "girth": 0.92,
+  "shoulders": 0.94,
+  "faceShape": "oval",
+  "nose": 0.85,
+  "eyeShape": "round",
+  "browShape": "downturned",
+  "browThickness": 1.05,
+  "eyeSize": 1.1,
+  "hair": { "style": "short", "bangs": 6, "bangSweep": 20, "seed": 8 },
+  "top": { "sleeve": 0.95, "cuffs": true, "length": 0.06, "flare": 0.004, "thickness": 0.012, "collar": "folded", "placket": false, "pockets": 0 },
+  "pants": { "length": 0.97, "looseness": 0.018, "cuffs": true },
+  "shoes": "shoes",
+  "accessories": ["glasses", "necktie"],
+  "colors": { "skin": "#f6cba6", "hair": "#2b2024", "top": "#f7f1e3", "topTrim": "#e4d9c2", "pants": "#7b5c43", "pantsTrim": "#66492f", "shoe": "#5b3421", "sole": "#2c1c14", "necktie": "#a32638" }
+}

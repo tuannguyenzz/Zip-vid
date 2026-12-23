@@ -1,0 +1,23 @@
+{
+  "id": "house-servant",
+  "name": "Người nhà (gầy)",
+  "description": "Người ở gầy nhẳng nhà cụ Nghị: áo cánh xám, khăn đầu rìu đỏ sẫm, quần xắn",
+  "category": "people",
+  "tags": ["male", "young", "poor", "village", "1930s", "vietnamese", "servant"],
+  "height": 1.66,
+  "headCount": 5,
+  "girth": 0.84,
+  "shoulders": 0.92,
+  "armThickness": 0.9,
+  "legThickness": 0.9,
+  "faceShape": "long",
+  "nose": 1.15,
+  "eyeShape": "round",
+  "browShape": "upturned",
+  "hair": { "style": "short", "bangs": 5, "seed": 5 },
+  "top": { "sleeve": 0.6, "cuffs": true, "length": 0.14, "flare": 0.02, "thickness": 0.015, "collar": "round", "placket": true, "pockets": 0 },
+  "pants": { "length": 0.66, "looseness": 0.02, "cuffs": true },
+  "shoes": "sandals",
+  "accessories": ["velvetHeadband"],
+  "colors": { "skin": "#e3ab7e", "hair": "#241b1f", "top": "#8f9a94", "topTrim": "#707b76", "pants": "#544a48", "pantsTrim": "#6d605c", "headwrap": "#7d2632", "headwrap2": "#a34552" }
+}

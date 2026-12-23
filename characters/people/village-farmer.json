@@ -1,0 +1,32 @@
+{
+  "id": "village-farmer",
+  "name": "Khoai",
+  "description": "Trai làng nghèo, chăm chỉ: áo bà ba vá, khăn rằn, nón lá, thẻ nhân viên",
+  "category": "people",
+  "tags": ["male", "young", "poor", "village", "vietnamese", "farmer"],
+  "height": 1.62,
+  "headCount": 4.85,
+  "girth": 0.96,
+  "hair": { "style": "short" },
+  "top": {
+    "sleeve": 0.58,
+    "length": 0.15,
+    "flare": 0.018,
+    "thickness": 0.017,
+    "collar": "round",
+    "placket": true,
+    "pockets": 2,
+    "patches": [[-0.042, 0.665, 1, 0.024, "patch1"], [0.04, 0.56, -1, 0.027, "patch2"]],
+    "sleevePatches": true
+  },
+  "pants": { "length": 0.74, "looseness": 0.014, "cuffs": true, "patches": [["l", 0.5, "patch2"], ["r", 0.36, "patch1"]] },
+  "shoes": "sandals",
+  "accessories": ["checkeredScarf", "conicalHat", "idCard"],
+  "colors": { "skin": "#f0bd94", "hair": "#2a1d20", "top": "#94602f", "topTrim": "#7a4a22", "pants": "#4b4044", "pantsTrim": "#665a5c" },
+  "stubble": true,
+  "shoulders": 0.95,
+  "faceShape": "oval",
+  "browShape": "arched",
+  "browThickness": 1.35,
+  "nose": 1
+}

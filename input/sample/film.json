@@ -1,0 +1,84 @@
+{
+  "id": "sample",
+  "title": "Lời hứa",
+  "style": "toon",
+  "allowExternalTts": true,
+  "characters": {
+    "khoai": { "character": "village-farmer", "voice": "youngMan", "subtitleColor": "#ffd84d" },
+    "phu_ong": { "character": "village-landlord", "voice": "oldMan", "subtitleColor": "#ff9c8f" },
+    "nang": { "character": "landlord-daughter", "voice": "youngWoman", "subtitleColor": "#ffb0d0" },
+    "ld": { "voiceOnly": true, "voice": "narratorWoman", "subtitleColor": "#ffffff" }
+  },
+  "scenes": [
+    {
+      "id": "m1",
+      "background": "village",
+      "fadeIn": true,
+      "leadIn": 0.7,
+      "leadOut": 2.7,
+      "cast": [{ "actor": "khoai", "x": -2.6, "z": -0.5, "facing": 90, "emotion": "happy" }],
+      "dialogue": [{ "id": "m1_01", "actor": "ld", "text": "Ở làng nọ có chàng Khoai, thật thà và chăm chỉ." }],
+      "events": [
+        { "at": 0.1, "actor": "khoai", "action": "walk", "to": [-0.2, 0.1], "speed": 1.15 },
+        { "at": "m1_01.end-0.2", "actor": "khoai", "action": "turn", "to": "camera" },
+        { "at": "m1_01.end+0.5", "actor": "khoai", "action": "wave", "duration": 1.9 },
+        { "at": "m1_01.end+0.4", "actor": "khoai", "emotion": "laughing" },
+        { "at": "m1_01.end+2.3", "actor": "khoai", "emotion": "happy" }
+      ],
+      "shots": [{ "at": 0, "size": "wide", "x": -0.4, "width": 5.4, "pushIn": 0.12 }, { "at": "m1_01.end-1.0", "size": "medium", "target": "khoai", "angle": 8, "pushIn": 0.08 }]
+    },
+    {
+      "id": "m2",
+      "background": "dreamy-courtyard",
+      "leadIn": 0.5,
+      "leadOut": 1.4,
+      "cast": [
+        { "actor": "phu_ong", "x": -0.62, "z": 0, "facing": 62, "emotion": "happy" },
+        { "actor": "khoai", "x": 0.62, "z": 0.05, "facing": -62, "emotion": "happy" },
+        { "actor": "nang", "x": -1.45, "z": -0.75, "facing": 35, "emotion": "happy" }
+      ],
+      "dialogue": [
+        { "id": "m2_01", "actor": "phu_ong", "text": "Khoai à, năm nay dự án nhiều lắm!" },
+        { "id": "m2_02", "actor": "phu_ong", "text": "Tăng size, tăng người, tăng tất!", "spokenText": "Tăng sai, tăng người, tăng tất!", "pauseBefore": 0.15 },
+        { "id": "m2_03", "actor": "phu_ong", "text": "Cứ chăm chỉ cả năm, cuối năm ta gả con gái ta cho!", "pauseBefore": 0.35 },
+        { "id": "m2_04", "actor": "khoai", "text": "Dạ! Con tin ông!", "pauseBefore": 0.55 },
+        { "id": "m2_c", "wait": 2.3, "pauseBefore": 0.3 }
+      ],
+      "events": [
+        { "at": 0, "actor": "khoai", "lookAt": "phu_ong" },
+        { "at": 0, "actor": "phu_ong", "lookAt": "khoai" },
+        { "at": 0, "actor": "nang", "lookAt": "khoai" },
+        { "at": "m2_02-0.1", "actor": "phu_ong", "action": "openArms", "duration": 2.6 },
+        { "at": "m2_02", "actor": "phu_ong", "emotion": "laughing" },
+        { "at": "m2_02+0.9", "actor": "khoai", "emotion": "surprised" },
+        { "at": "m2_03", "actor": "phu_ong", "emotion": "happy" },
+        { "at": "m2_03+1.6", "actor": "phu_ong", "action": "point", "leftHand": false, "duration": 1.5 },
+        { "at": "m2_03+1.9", "actor": "khoai", "lookAt": "nang" },
+        { "at": "m2_03+2.0", "actor": "nang", "action": "wave", "duration": 1.8 },
+        { "at": "m2_03+2.0", "actor": "nang", "emotion": "shy" },
+        { "at": "m2_03+2.1", "actor": "khoai", "emotion": "shy" },
+        { "at": "m2_04-0.45", "actor": "khoai", "lookAt": "phu_ong" },
+        { "at": "m2_04-0.3", "actor": "khoai", "action": "kneel", "duration": 4.6 },
+        { "at": "m2_04-0.2", "actor": "khoai", "emotion": "laughing" },
+        { "at": "m2_c", "actor": "phu_ong", "action": "turn", "to": 24 },
+        { "at": "m2_c", "actor": "phu_ong", "lookAt": "camera" },
+        { "at": "m2_c+0.15", "actor": "phu_ong", "emotion": "sly" },
+        { "at": "m2_c+0.2", "actor": "phu_ong", "action": "rubHands", "duration": 2.6 }
+      ],
+      "shots": [
+        { "at": 0, "size": "wide", "target": ["phu_ong", "khoai", "nang"], "pushIn": 0.1 },
+        { "at": "m2_02-0.15", "size": "overShoulder", "shoulder": "khoai", "target": "phu_ong", "side": "right", "pushIn": 0.05 },
+        { "at": "m2_03-0.1", "size": "two", "target": ["phu_ong", "khoai"], "angle": -10, "pushIn": 0.06 },
+        { "at": "m2_03+1.7", "size": "medium", "target": "nang", "angle": 12, "pushIn": 0.06 },
+        { "at": "m2_04-0.5", "size": "two", "target": ["phu_ong", "khoai"], "angle": 12 },
+        { "at": "m2_c", "size": "close", "target": "phu_ong", "angle": 14, "zoom": 0.62, "offsetY": -0.35, "pushIn": 0.12 }
+      ],
+      "titles": [
+        { "at": "m2_c+0.5", "until": "m2_c.end", "kind": "label", "text": "(trong bụng toàn sóng gió thị trường)" },
+        { "at": "end-1.6", "until": "end", "kind": "credit", "text": "Nhạc: Carefree, Sneaky Snitch – Kevin MacLeod (incompetech.com), CC BY 4.0" }
+      ],
+      "sounds": [{ "at": "m2_02", "name": "sparkle", "volume": 0.4 }, { "at": "m2_c+0.1", "name": "glitch-1", "volume": 0.35 }]
+    }
+  ],
+  "music": [{ "name": "carefree", "from": "m1", "volume": 0.15 }, { "name": "sneaky-snitch", "from": "m2:m2_c", "volume": 0.3 }]
+}
