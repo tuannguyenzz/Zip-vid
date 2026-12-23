@@ -42,6 +42,13 @@ function mot_chan(p, sai, nhac, tru = 0.62) {
   if (p < tru) { const u = p / tru, z = lerp(sai, -sai, u), ng = u < 0.13 ? lerp(-19, 0, ease(u / 0.13)) : u > 0.60 ? 40 * Math.pow((u - 0.60) / 0.40, 1.5) : 0; return co_chan(z, 0, ng); }
   const u = (p - tru) / (1 - tru), z = lerp(-sai, sai, ease(u) * 0.7 + u * 0.3), ng = u < 0.55 ? lerp(40, -8, ease(u / 0.55)) : lerp(-8, -19, ease((u - 0.55) / 0.45)); return co_chan(z, nhac * sin(PI * Math.pow(u, 0.8)), ng);
 }
+// Bàn chân của kiểu đi `natural`: các hằng số khớp theo đường cong đùi, gối, bàn chân của người thật (CMU mocap, mocap.cs.cmu.edu, NSF EIA-0196217)
+const ruou = (u) => 54 * Math.pow((u - 0.509) / 0.491, 3.94);
+function chan_that(p, sai, tru = 0.62) {
+  p = ((p % 1) + 1) % 1; const lui = -0.146 * sai;
+  if (p < tru) { const u = p / tru; return co_chan(lui + lerp(sai, -sai, u), 0, u < 0.16 ? lerp(-19, 0, ease(u / 0.16)) : u > 0.509 ? ruou(u) : 0); }
+  const u = (p - tru) / (1 - tru); return co_chan(lui + lerp(-sai, sai, ease(u)), 0.032 * sin(PI * Math.pow(u, 0.494)), lerp(54, -19, ease(Math.pow(u, 1.33))));
+}
 export const WALK = { sai: 0.158, tru: 0.62 };
 // quãng đường (theo chiều cao) đi được trong một chu kỳ
 export const walkDistance = (sai = WALK.sai, tru = WALK.tru) => (2 * sai) / tru;
@@ -49,7 +56,7 @@ export function walk(p, k = {}) {
   const o = standPose(), c = 2 * PI, sai = k.stride ?? WALK.sai, vui = k.bounce ?? 0.5, met = k.tired ?? 0, A = (k.armSwing ?? 24) * (1 - met * 0.6);
   const L = mot_chan(p, sai, 0.030 + 0.012 * vui), R = mot_chan(p + 0.5, sai, 0.030 + 0.012 * vui);
   const bx = k.stepWidth ?? 0.040; o.chanL = chan({ ...L, x: bx, xoe: 6 }); o.chanR = chan({ ...R, x: bx, xoe: 6 });
-  o.hong.len = -0.0165 - 0.0095 * cos(2 * c * (p - 0.095)) - met * 0.008; if (k.straight) { const thap = 0.047 + Math.sqrt(0.1917 - (0.8 * sai) ** 2) - 0.481, cao = 0.002; o.hong.len = lerp(o.hong.len, (thap + cao) / 2 - ((cao - thap) / 2) * cos(2 * c * (p - 0.06)), k.straight); } /* straight 0..1: hông lên cao vừa đủ để chân trụ gần thẳng; đùi + cẳng = 0.439 chiều cao */ o.hong.sang = 0.0125 * sin(c * (p - 0.02)); o.hong.xoay = -7.5 * cos(c * p); o.hong.nghieng = -3.2 * sin(c * (p + 0.02)); o.hong.gap = 2;
+  o.hong.len = -0.0165 - 0.0095 * cos(2 * c * (p - 0.095)) - met * 0.008; if (k.straight) { const thap = 0.047 + Math.sqrt(0.1917 - (0.8 * sai) ** 2) - 0.481, cao = 0.002; o.hong.len = lerp(o.hong.len, (thap + cao) / 2 - ((cao - thap) / 2) * cos(2 * c * (p - 0.06)), k.straight); } /* straight 0..1: hông lên cao vừa đủ để chân trụ gần thẳng; đùi + cẳng = 0.439 chiều cao */ if (k.natural) { o.chanL = chan({ ...chan_that(p, sai), x: bx, xoe: 6 }); o.chanR = chan({ ...chan_that(p + 0.5, sai), x: bx, xoe: 6 }); o.hong.len = -0.006 - 0.0055 * cos(2 * c * (p - 0.04)) - met * 0.008; } o.hong.sang = 0.0125 * sin(c * (p - 0.02)); o.hong.xoay = -7.5 * cos(c * p); o.hong.nghieng = -3.2 * sin(c * (p + 0.02)); o.hong.gap = 2;
   o.lung.gap = 2.5 + met * 15 + (k.lean ?? 0); o.lung.xoay = 15.5 * cos(c * (p - 0.015)); o.lung.nghieng = 3.6 * sin(c * (p + 0.02));
   o.dau.xoay = -7 * cos(c * (p - 0.03)); o.dau.gap = -1.5 + met * 10 + 1.8 * cos(2 * c * (p - 0.17)); o.dau.nghieng = -1.2 * sin(c * p) + vui * 1.6 * sin(c * (p - 0.06));
   const tr = -A * cos(c * (p - 0.035)), ph = -tr, kh = (x, q) => 17 + 15 * max(0, x / A) + 7 * sin(c * (p - 0.18) + q);
@@ -89,8 +96,15 @@ export const GESTURES = {
   search: (t, D) => [{ hong: { len: -0.050, gap: 10, truoc: -0.05 }, lung: { gap: 46, xoay: 13 * sin(t * 1.5) }, dau: { gap: -4, xoay: 20 * sin(t * 1.5 - 0.4) }, tayL: { ha: 18, dua: 44, gap: 14, nam: 0.2 }, tayR: { ha: 18, dua: 52 + 6 * sin(t * 3), gap: 10, nam: 0.2 } }, giua(t, D, 0.6, 0.6)], // còng lưng tìm dưới đất
   fall: (t, D) => { const k = t < 0.55 ? Math.pow(clamp(t / 0.55, 0, 1), 2) : 1 - 0.05 * exp(-7 * (t - 0.55)) * abs(sin((t - 0.55) * 16)); return [{ goc: { nga: -87, y: 0.055, z: 0 }, tayL: { ha: -25, dua: 5, gap: 18, nam: 0.1 }, tayR: { ha: -25, dua: 5, gap: 18, nam: 0.1 }, dau: { gap: -6 }, chanL: { x: 0.085 }, chanR: { x: 0.085 } }, k * (1 - smooth(t, D - 0.6, D) * 0)]; },
 };
+// clip chuyển động thật (assets/motions, tạo bằng tools/import-motion.js) dùng như một cử chỉ; dài hơn clip thì lặp lại
+export function addMotion(name, { fps, frames }) {
+  const n = frames.length - 1;
+  GESTURES[name] = (t, D, o = {}) => { const i = (max(0, t) * (o.speed ?? 1) + (o.from ?? 0)) * fps % n, a = Math.floor(i), p = blendPose(frames[a], frames[a + 1], i - a); return [{ ...p, tayL: { ...p.tayL, kt: 1, kh: 1 }, tayR: { ...p.tayR, kt: 1, kh: 1 } }, min(smooth(t, 0, 0.35), 1 - smooth(t, D - 0.4, D))]; };
+  GESTURES[name].duration = n / fps;
+}
 // cộng chồng một cử chỉ vào tư thế nền
-export function applyGesture(p, ten, t, D, opt) { if (t < 0 || t > D) return p; const c = GESTURES[ten]; if (!c) throw new Error('không có cử chỉ: ' + ten + ' (có: ' + Object.keys(GESTURES).join(', ') + ')'); const [them, k] = c(t, D, opt); return k === 0 ? p : chong_cong(p, them, k); }
+export function applyGesture(p, ten, t, D, opt) { if (t < 0 || t > D) return p; const c = GESTURES[ten]; if (!c) throw new Error('không có cử chỉ: ' + ten + ' (có: ' + Object.keys(GESTURES).join(', ') + ')'); const [them, k] = c(t, D, opt); if (c.duration) p = tung_ngon(p); return k === 0 ? p : chong_cong(p, them, k); }
+const tung_ngon = (p) => { const o = { ...p }; for (const s of ['tayL', 'tayR']) if (!Array.isArray(p[s].nam)) o[s] = { ...p[s], cai: p[s].cai ?? p[s].nam, nam: [0, 1, 2, 3].map((i) => p[s].nam + i * 0.035) }; return o; }; // cùng dáng bàn tay, viết theo từng ngón để trộn mượt với clip
 const chong_cong = (p, them, k) => { const o = overlayPose(p, them, k); if (them.goc) { o.goc = { ...p.goc }; for (const i in them.goc) o.goc[i] = p.goc[i] + them.goc[i] * k; } return o; };
 
 // ---------- turn người: mắt và đầu trước, vai theo, rồi hông; chân bước đổi chỗ, không xoay trượt

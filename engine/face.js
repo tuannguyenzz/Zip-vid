@@ -3,6 +3,7 @@
 //   nham 0..1 nhắm mắt · nhin hướng nhìn -1..1 · may >0 cau, <0 lo · cuoi -1..1 · mo 0..1 há miệng · rong 0..1 miệng bè
 //   li 0..1 mí sụp · do 0..1 đỏ mặt
 import { THREE } from '../vendor/moodreel/kit/three.js';
+import { drawComicEyes, drawComicMouth } from './face-comic.js';
 
 const N = 1024, PX = 752, PY = 1024; // px cho một chiều cao đầu, theo ngang và dọc
 export const NEUTRAL = { nham: 0, nhin: [0, 0], may: 0, may_len: 0, cuoi: 0.35, mo: 0, rong: 0.5, vui: 0, li: 0, do: 0.35, nuoc_mat: 0, toat: 0 };
@@ -23,6 +24,9 @@ export class Face {
     this.texture = new THREE.CanvasTexture(this.cv); this.texture.colorSpace = THREE.SRGBColorSpace; this.texture.anisotropy = 4; this.texture.generateMipmaps = true; this.texture.minFilter = THREE.LinearMipmapLinearFilter; 
     this.khoa = '';
   }
+  enableMarks() { // lớp trong suốt nằm trên tóc: lông mày, mồ hôi, gân giận của mặt comic
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; this.marks = cv.getContext('2d'); this.marksTexture = new THREE.CanvasTexture(cv); this.marksTexture.colorSpace = THREE.SRGBColorSpace; this.marksTexture.anisotropy = 4; return this.marksTexture;
+  }
   draw(tt) {
     const khoa = JSON.stringify({ ...NEUTRAL, to: 0, ...tt }, (k, v) => (typeof v === 'number' ? Math.round(v * 50) / 50 : v)), s = JSON.parse(khoa);
     if (khoa === this.khoa) return; this.khoa = khoa;
@@ -33,11 +37,13 @@ export class Face {
     const dam = sf ? 13 : 10;
     { const v = c.tran - 0.055; if (!c.re_ngoi && !c.vat) { g.fillStyle = c.da_toi; g.globalAlpha = 0.50; g.beginPath(); g.moveTo(X(-99), Y(1)); g.lineTo(X(99), Y(1)); g.lineTo(X(99), Y(v - 0.03)); for (let i = 0; i <= 16; i++) { const a = 80 - i * 10; g.quadraticCurveTo(X(a + 5), Y(v - (i % 2 ? 0.035 : 0.012)), X(a), Y(v - (i % 2 ? 0.012 : 0.034))); } g.lineTo(X(-99), Y(v)); g.fill(); g.globalAlpha = 1; } } // bóng mái tóc trên trán
     // má hồng
-    if (!sf) for (const k of [-1, 1]) { const x = X(k * 41), y = Y(0.315), r = g.createRadialGradient(x, y, 4, x, y, 62); r.addColorStop(0, `rgba(240,92,84,${0.22 + 0.40 * s.do})`); r.addColorStop(1, 'rgba(240,92,84,0)'); g.fillStyle = r; g.save(); g.translate(x, y); g.scale(1, 0.72); g.translate(-x, -y); g.fillRect(x - 70, y - 70, 140, 140); g.restore(); }
+    const comic = s.comic && this.marks; if (!comic && !sf) for (const k of [-1, 1]) { const x = X(k * 41), y = Y(0.315), r = g.createRadialGradient(x, y, 4, x, y, 62); r.addColorStop(0, `rgba(240,92,84,${0.22 + 0.40 * s.do})`); r.addColorStop(1, 'rgba(240,92,84,0)'); g.fillStyle = r; g.save(); g.translate(x, y); g.scale(1, 0.72); g.translate(-x, -y); g.fillRect(x - 70, y - 70, 140, 140); g.restore(); }
     if (c.rau_lun) { g.fillStyle = c.rau_lun; for (let i = 0; i < 46; i++) { const a = -44 + 88 * ((i * 0.618) % 1), v = 0.06 + 0.17 * ((i * 0.377) % 1); g.beginPath(); g.arc(X(a), Y(v), 3.2, 0, 7); g.fill(); } }
     // ---- mắt. Người thật: bề ngang mắt = 1/5 bề ngang đầu, hai mắt cách nhau một con mắt, nằm giữa chiều cao đầu
     const W = this.meta.headRx * 2 / this.meta.headHeight, ti = c.mat_to || (sf ? 1.42 : 1.24), rw = (W / 10) * ti, [mk_cao, mk_xech, mk_tren, mk_duoi] = EYE_SHAPES[c.mat_kieu || 'almond'], [ky_day, ky_cong, ky_xech] = BROW_SHAPES[c.may_kieu || 'arched'], rh = rw * (sf ? 0.98 : c.nu ? 0.76 : 0.70) * (sf ? 1 : mk_cao) * (1 + s.to), az = sf ? 21.5 : 24.5, v0 = sf ? 0.475 : 0.468;
-    for (const k of [-1, 1]) {
+    const ve = comic && { g, X, Y, PX, PY, skin: c.da, ink: muc, browColor: '#' + new THREE.Color(c.toc || '#2a1d20').lerp(new THREE.Color(c.da), c.toc_mai ? 0.22 : 0).getHexString(), covered: c.che_tran || c.re_ngoi, fringe: c.toc_mai, eyeW: rw * PX, eyeH: rw * 0.98 * PY, female: c.nu, browWeight: (c.may_day || 1.9) * 15 * ky_day };
+    if (comic) { this.marks.clearRect(0, 0, N, N); drawComicEyes(ve, this.marks, s.comic); this.marksTexture.needsUpdate = true; }
+    for (const k of comic ? [] : [-1, 1]) {
       const x = X(k * az), y = Y(v0), xe = sf ? 0 : mk_xech, a = rw * PX, b = rh * PY, mo = Math.max(0, 1 - s.nham), li = Math.max(sf ? 0.36 : 0, s.li) * mo;
       const tren = b * (1 - 2 * Math.max(0, li - 0) * 0.92), kh = mo < 0.12;
       if (s.vui > 0.5) { net([[x - a, y + b * 0.35], [x, y - b * 1.05], [x + a, y + b * 0.35]], dam * 1.35); }
@@ -77,9 +83,10 @@ export class Face {
       net([[X(-7.0 * q), Y(0.346)], [X(-5.4 * q), Y(0.326)], [X(-1.8), Y(0.331)]], dam * 0.78); net([[X(1.8), Y(0.331)], [X(5.4 * q), Y(0.326)], [X(7.0 * q), Y(0.346)]], dam * 0.78); g.globalAlpha = 0.8; net([[X(-2.2), Y(0.330)], [X(0), Y(0.3205)], [X(2.2), Y(0.330)]], dam * 0.62); g.globalAlpha = 1; if (sf) net([[X(6.4), Y(0.445)], [X(9.4 * q), Y(0.385)], [X(7.2 * q), Y(0.344)]], dam * 0.8); }
     // ---- miệng
     const my = Y(0.205), w = (0.066 + 0.050 * s.rong) * (1 + 0.18 * Math.max(0, s.cuoi)) * PX * (sf ? 1.12 : 1), cong = s.cuoi * 26, x = X(sf ? 3 : 0);
-    const moi = c.moi ?? (c.nu ? 0.75 : 0), mm = c.mau_moi || (c.nu ? '#cf4a5a' : '#c67a66');
+    if (comic) drawComicMouth(ve, s.comic, s.mo > 0.06);
+    const moi = comic ? 0 : c.moi ?? (c.nu ? 0.75 : 0), mm = c.mau_moi || (c.nu ? '#cf4a5a' : '#c67a66');
     if (moi > 0.02 && s.mo <= 0.06) { const dy = 9 + 20 * moi, yg = my + cong * 0.02, ph = new Path2D(); ph.moveTo(x - w * 0.92, my - cong * 0.72); ph.quadraticCurveTo(x - w * 0.36, yg - dy * 0.95 + cong * 0.3, x, yg - dy * 0.42 + cong * 0.36); ph.quadraticCurveTo(x + w * 0.36, yg - dy * 0.95 + cong * 0.3, x + w * 0.92, my - cong * 0.72); ph.quadraticCurveTo(x, yg + dy * 1.75 + cong * 0.95, x - w * 0.92, my - cong * 0.72); g.fillStyle = mm; g.fill(ph); }
-    if (s.mo > 0.06) {
+    if (comic) { /* đã vẽ ở trên */ } else if (s.mo > 0.06) {
       const h = (0.03 + 0.125 * s.mo) * PY, d = new Path2D(), len = -cong * 0.75;
       d.moveTo(x - w, my + len); d.quadraticCurveTo(x, my + cong * 0.55 - 6, x + w, my + len); d.bezierCurveTo(x + w * 0.86, my + h * 1.15, x - w * 0.86, my + h * 1.15, x - w, my + len);
       g.fillStyle = '#6a1622'; g.fill(d); g.save(); g.clip(d); g.fillStyle = '#e2696c'; g.beginPath(); g.ellipse(x, my + h * 1.02, w * 0.62, h * 0.42, 0, 0, 7); g.fill();

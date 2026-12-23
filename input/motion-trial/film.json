@@ -1,0 +1,317 @@
+{
+ "id": "motion-trial",
+ "title": "So sánh chuyển động",
+ "style": "scifi",
+ "backgroundStyle": "toon",
+ "allowExternalTts": false,
+ "poseRate": 24,
+ "gait": {
+  "natural": 1
+ },
+ "characters": {
+  "trinh": {
+   "character": "amateur-detective",
+   "voice": {
+    "base": "deepMan",
+    "pitch": -2.5,
+    "tempo": 0.96
+   },
+   "subtitleColor": "#ffd84d"
+  },
+  "writer": {
+   "character": "timid-writer",
+   "voice": {
+    "base": "youngMan",
+    "pitch": 1.5,
+    "tempo": 0.96
+   },
+   "subtitleColor": "#9fe3ff"
+  }
+ },
+ "music": [],
+ "scenes": [
+  {
+   "id": "s02",
+   "background": "writer-room",
+   "cast": [
+    {
+     "actor": "writer",
+     "x": 1,
+     "z": 0,
+     "facing": -40,
+     "emotion": "deadpan"
+    },
+    {
+     "actor": "trinh",
+     "x": -3.6,
+     "z": 0.1,
+     "facing": 90,
+     "emotion": "deadpan"
+    }
+   ],
+   "dialogue": [
+    {
+     "id": "walk",
+     "wait": 4.4,
+     "pauseBefore": 0
+    },
+    {
+     "id": "s02_04",
+     "actor": "trinh",
+     "text": "Tôi thích anh lắm. Anh không lại chơi, thành ra tôi buồn quá."
+    },
+    {
+     "id": "s02_05",
+     "actor": "writer",
+     "text": "Nhưng lại nhà anh, tôi còn buồn hơn. Đến gái anh cũng không nhìn, lỡ già đi lúc nào thì sao?",
+     "pauseBefore": 0.4
+    },
+    {
+     "id": "s02_10",
+     "actor": "trinh",
+     "text": "Anh có mắt không biết trông, có tai không biết nghe, có óc không biết suy nghĩ.",
+     "pauseBefore": 0.4
+    },
+    {
+     "id": "off",
+     "wait": 3.6,
+     "pauseBefore": 0.2
+    }
+   ],
+   "events": [
+    {
+     "at": 0.3,
+     "actor": "trinh",
+     "action": "walk",
+     "to": [
+      -0.35,
+      0.1
+     ]
+    },
+    {
+     "at": 0.2,
+     "actor": "writer",
+     "lookAt": "trinh"
+    },
+    {
+     "at": 0.2,
+     "actor": "trinh",
+     "lookAt": "writer"
+    },
+    {
+     "at": 1.4,
+     "actor": "writer",
+     "action": "greeting",
+     "duration": 2.6,
+     "from": 0.5
+    },
+    {
+     "at": "s02_04+0.1",
+     "actor": "trinh",
+     "action": "idle-talking",
+     "duration": 4
+    },
+    {
+     "at": "s02_05+0.1",
+     "actor": "writer",
+     "action": "idle-talking",
+     "duration": 3.1,
+     "from": 1.2
+    },
+    {
+     "at": "s02_05+3.2",
+     "actor": "writer",
+     "action": "confused",
+     "duration": 2.4
+    },
+    {
+     "at": "s02_10+0.1",
+     "actor": "trinh",
+     "action": "insult",
+     "duration": 2.7
+    },
+    {
+     "at": "s02_10+2.9",
+     "actor": "trinh",
+     "action": "reject",
+     "duration": 2.2,
+     "from": 0.4
+    },
+    {
+     "at": "off",
+     "actor": "trinh",
+     "action": "walk",
+     "to": [
+      -3.9,
+      0.3
+     ]
+    },
+    {
+     "at": "off",
+     "actor": "trinh",
+     "lookAt": null
+    },
+    {
+     "at": 1.2,
+     "actor": "writer",
+     "emotion": "happy"
+    },
+    {
+     "at": "s02_04",
+     "actor": "trinh",
+     "emotion": "pleading"
+    },
+    {
+     "at": "s02_04+2.3",
+     "actor": "trinh",
+     "emotion": "crying"
+    },
+    {
+     "at": "s02_04+0.8",
+     "actor": "writer",
+     "emotion": "sideEye"
+    },
+    {
+     "at": "s02_05-0.1",
+     "actor": "writer",
+     "emotion": "deadpan"
+    },
+    {
+     "at": "s02_05+1.7",
+     "actor": "writer",
+     "emotion": "skeptical"
+    },
+    {
+     "at": "s02_05+3.4",
+     "actor": "writer",
+     "emotion": "smug"
+    },
+    {
+     "at": "s02_05+1",
+     "actor": "trinh",
+     "emotion": "deadpan"
+    },
+    {
+     "at": "s02_10-0.1",
+     "actor": "trinh",
+     "emotion": "angry"
+    },
+    {
+     "at": "s02_10+1.5",
+     "actor": "trinh",
+     "emotion": "furious"
+    },
+    {
+     "at": "s02_10+0.4",
+     "actor": "writer",
+     "emotion": "surprised"
+    },
+    {
+     "at": "s02_10+3.7",
+     "actor": "writer",
+     "emotion": "shocked"
+    },
+    {
+     "at": "off-0.1",
+     "actor": "trinh",
+     "emotion": "smug"
+    },
+    {
+     "at": "off+0.9",
+     "actor": "writer",
+     "emotion": "dizzy"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "size": "wide",
+     "x": -0.6,
+     "width": 5.4
+    },
+    {
+     "at": "s02_04-0.2",
+     "size": "two",
+     "target": [
+      "trinh",
+      "writer"
+     ]
+    },
+    {
+     "at": "s02_04+1.6",
+     "size": "medium",
+     "target": "trinh",
+     "angle": 34
+    },
+    {
+     "at": "s02_05-0.1",
+     "size": "medium",
+     "target": "writer",
+     "angle": -34
+    },
+    {
+     "at": "s02_10-0.1",
+     "size": "medium",
+     "target": "trinh",
+     "angle": 34
+    },
+    {
+     "at": "s02_10+3.5",
+     "size": "close",
+     "target": "writer",
+     "angle": -30
+    },
+    {
+     "at": "off-0.1",
+     "size": "wide",
+     "x": -0.6,
+     "width": 5.4
+    }
+   ],
+   "titles": [
+    {
+     "at": 0.2,
+     "until": 2.6,
+     "kind": "card",
+     "name": "Tôi, nhà văn",
+     "stats": [
+      [
+       "Nghề",
+       "viết truyện",
+       75
+      ],
+      [
+       "Gan dạ",
+       "2%",
+       5
+      ]
+     ],
+     "color": "#9fe0ff",
+     "side": "right",
+     "y": 60
+    },
+    {
+     "at": "s02_04+1.8",
+     "until": "s02_05-0.2",
+     "kind": "card",
+     "name": "Trinh, bạn tôi",
+     "stats": [
+      [
+       "Nhìn gái",
+       "0",
+       3
+      ],
+      [
+       "Nói tục",
+       "0",
+       3
+      ]
+     ],
+     "color": "#ffcf3f",
+     "side": "left"
+    }
+   ]
+  }
+ ],
+ "faceStyle": "comic"
+}

@@ -4,7 +4,7 @@
 import { THREE } from '../vendor/moodreel/kit/three.js';
 import { Character } from './character.js';
 import { Performer } from './acting.js';
-import { GESTURES, smooth, ease, lerp, clamp } from './poses.js';
+import { GESTURES, addMotion, smooth, ease, lerp, clamp } from './poses.js';
 import { buildTimeline } from './timeline.js';
 import { STYLES, SHARED } from './materials.js';
 
@@ -20,7 +20,9 @@ async function nap() {
   let dur = {}, khau = {}; try { const d = await J(`/output/${slug}/voice/visemes.json`); for (const k in d) { dur[k] = d[k].duration; khau[k] = d[k]; } } catch { /* chưa có giọng: dùng ước lượng */ }
   const TG = buildTimeline(phim, dur); await document.fonts.load('800 40px "Baloo 2"', 'Đốt'); await document.fonts.load('700 40px "Noto Sans JP"', '検').catch(() => 0);
   // ---- nhân vật
-  const NV = {}; for (const [ten, c] of Object.entries(phim.characters)) if (!c.voiceOnly) { NV[ten] = await Character.load(`/output/${slug}/models/${pc_ten}/${c.character}`, pc_ten); }
+  const NV = {}; for (const [ten, c] of Object.entries(phim.characters)) if (!c.voiceOnly) { NV[ten] = await Character.load(`/output/${slug}/models/${pc_ten}/${c.character}`, pc_ten); if (phim.faceStyle === 'comic') NV[ten].enableComicFace(); }
+  for (const a of new Set(phim.scenes.flatMap((c) => (c.events || []).map((v) => v.action)))) if (a && !['walk', 'run', 'turn'].includes(a) && !GESTURES[a]) addMotion(a, await J(`/assets/motions/${a}.json`)); // động tác không có trong poses.js là clip
+  const nhip = phim.poseRate ?? 12; // số dáng nhân vật mỗi giây: 12 kiểu hoạt hình vẽ tay, 24 mượt
   const NEN = {}; for (const c of TG.scenes) for (const lop of ['back', 'wind', 'near', 'front']) { const k = `${c.scene.background}-${lop}`; if (!(k in NEN)) NEN[k] = await anh(`/assets/backgrounds/${nen_pc}/${k}.svg`).catch((e) => { if (lop === 'back') throw e; return null; }); }
   const VAT = {}; for (const c of phim.scenes) for (const v of c.props || []) VAT[v.image] ||= await anh(v.image.startsWith('/') ? v.image : `/assets/props/${v.image}.svg`);
   // ---- sân khấu 3D
@@ -32,10 +34,10 @@ async function nap() {
 
   // ---- chuẩn bị từng cảnh
   const CANH = TG.scenes.map((c, ic) => {
-    const D = {}, viec = (c.scene.events || []).map((v) => { if (!v.actor || !phim.characters[v.actor]) throw new Error(`${c.id}: sự kiện thiếu nhân vật đúng tên: ${JSON.stringify(v)}`); if (v.action && !['walk', 'run', 'turn'].includes(v.action) && !GESTURES[v.action]) throw new Error(`${c.id}: không có động tác "${v.action}"`); return { ...v, t: c.resolve(v.at), duration: v.duration ?? (v.until != null ? c.resolve(v.until) - c.resolve(v.at) : DAI_MAC_DINH[v.action]) }; });
+    const D = {}, viec = (c.scene.events || []).map((v) => { if (!v.actor || !phim.characters[v.actor]) throw new Error(`${c.id}: sự kiện thiếu nhân vật đúng tên: ${JSON.stringify(v)}`); if (v.action && !['walk', 'run', 'turn'].includes(v.action) && !GESTURES[v.action]) throw new Error(`${c.id}: không có động tác "${v.action}"`); return { ...v, t: c.resolve(v.at), duration: v.duration ?? (v.until != null ? c.resolve(v.until) - c.resolve(v.at) : DAI_MAC_DINH[v.action] ?? GESTURES[v.action]?.duration) }; });
     (c.scene.cast || []).forEach((d, i) => {
       const thoai = (c.scene.dialogue || []).filter((x) => x.actor === d.actor && x.text).map((x) => ({ ...c.lines[x.id], ...(khau[x.id] || {}), id: x.id }));
-      D[d.actor] = new Performer({ ten: d.actor, H: NV[d.actor].meta.height, Hc: NV[d.actor].meta.bodyHeight, vat: NV[d.actor].meta.isObject, x: d.x ?? 0, y: d.y ?? 0, z: d.z ?? 0, huong: d.facing ?? 0, gait: phim.gait, mat0: d.emotion || 'neutral', viec: viec.filter((v) => v.actor === d.actor).sort((a, b) => a.t - b.t), thoai, pha: i * 1.37 + ic * 0.7, ai: (n) => { if (!D[n]) throw new Error(`${c.id}: "${n}" không có mặt trong cảnh`); return D[n]; } });
+      D[d.actor] = new Performer({ ten: d.actor, H: NV[d.actor].meta.height, Hc: NV[d.actor].meta.bodyHeight, vat: NV[d.actor].meta.isObject, x: d.x ?? 0, y: d.y ?? 0, z: d.z ?? 0, huong: d.facing ?? 0, gait: phim.gait, comic: phim.faceStyle === 'comic', mat0: d.emotion || 'neutral', viec: viec.filter((v) => v.actor === d.actor).sort((a, b) => a.t - b.t), thoai, pha: i * 1.37 + ic * 0.7, ai: (n) => { if (!D[n]) throw new Error(`${c.id}: "${n}" không có mặt trong cảnh`); return D[n]; } });
     });
     const may = (c.scene.shots || [{ at: 0, size: 'wide' }]).map((m) => ({ ...m, t: c.resolve(m.at) })).sort((a, b) => a.t - b.t);
     const chu = (c.scene.titles || []).map((x) => ({ ...x, t: c.resolve(x.at), duration: x.duration ?? (x.until != null ? c.resolve(x.until) - c.resolve(x.at) : 2.5) }));
@@ -94,10 +96,11 @@ async function nap() {
   // ---- một khung hình
   window.DUR = TG.duration; window.NV = NV; let cu = null;
   window.render = (t) => {
-    t = clamp(t, 0, TG.duration - 1e-4); const C = CANH.find((c) => t < c.start + c.duration) || CANH.at(-1), u = t - C.start, h = Math.floor(u * 12 + 1e-4) / 12; SHARED.hinh.value = Math.round(h * 12); // nhân vật 12 hình/giây, máy quay mượt
+    t = clamp(t, 0, TG.duration - 1e-4); const C = CANH.find((c) => t < c.start + c.duration) || CANH.at(-1), u = t - C.start, h = Math.floor(u * nhip + 1e-4) / nhip; SHARED.hinh.value = Math.floor(u * 12 + 1e-4); // máy quay luôn mượt, nét viền rung 12 lần/giây
     if (cu !== C) { cu = C; SHARED.anh_sang.value.set(C.scene.lightColor || '#ffffff'); for (const v of C.vat) v.m.material.color.set(v.glow ? '#ffffff' : C.scene.lightColor || '#ffffff'); for (const n in NV) NV[n].root.visible = !!C.D[n]; CANH.forEach((c) => c.vat.forEach((v) => (v.m.visible = false))); for (const n in C.D) { const d = C.D[n]; d.f = (x) => d.poseAt(x); } }
-    for (const n in C.D) { NV[n].update(h, C.D[n].f, 0); NV[n].face.draw(C.D[n].faceAt(h)); }
-    const m = may_quay(C, u); cam.position.copy(m.mat); cam.fov = m.f; cam.updateProjectionMatrix(); cam.lookAt(m.nhin); cam.updateMatrixWorld();
+    const m = may_quay(C, u);
+    for (const n in C.D) { const [x, z] = C.D[n].positionAt(h); C.D[n].huong_may = Math.atan2(m.mat.x - x, m.mat.z - z) * 180 / Math.PI; NV[n].update(h, C.D[n].f, 0); NV[n].face.draw(C.D[n].faceAt(h)); }
+    cam.position.copy(m.mat); cam.fov = m.f; cam.updateProjectionMatrix(); cam.lookAt(m.nhin); cam.updateMatrixWorld();
     den.target.position.set(m.nhin.x, 0.7, m.nhin.z); den.position.set(m.nhin.x - 2.3, 4.6, m.nhin.z + 3.6);
     for (const v of C.vat) { v.m.visible = u >= v.t && u < v.until; if (!v.m.visible) continue; const k = nay_((u - v.t) / 0.3); if (v.heldBy) { const nv = NV[v.heldBy], b = nv.f.bones[(v.side === 'left' ? 'l' : 'r') + '_hand'], p = V(0, 0, 0).applyMatrix4(b.matrixWorld); v.m.position.set(p.x + (v.x ?? 0), p.y + (v.y ?? 0), p.z + (v.z ?? 0.06)); } else v.m.position.set(v.x ?? 0, (v.y ?? 0) + v.cao / 2, v.z ?? 0); if (v.rotate) v.m.rotation.set(...v.rotate.map((a) => (a * Math.PI) / 180)); else v.m.quaternion.copy(cam.quaternion); /* rotate [x, y, z] độ: đứng yên trong cảnh (tường, sàn); không có thì luôn quay mặt về máy */ if (v.tilt) v.m.rotateZ((v.tilt * Math.PI) / 180); v.m.scale.setScalar(Math.max(0.01, k)); }
     // nền: khớp mặt đất và tỷ lệ với cảnh 3D, trôi chậm hơn

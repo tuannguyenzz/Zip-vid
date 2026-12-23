@@ -74,6 +74,37 @@ export function toonMaterial(mau, pc, opt = {}) {
   return m;
 }
 
+// lớp ký hiệu của mặt comic: cùng lưới đầu, đẩy sát về phía máy quay để nằm trên tóc và kính mà vẫn đúng chỗ trên màn hình
+export function marksMaterial(texture, meta, lift = 0.05) {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uMat: { value: texture }, uTam: { value: new THREE.Vector3(...meta.faceCenter) }, uCam: { value: meta.chinY }, uHH: { value: meta.headHeight }, uAnhSang: SHARED.anh_sang, uLift: { value: lift } },
+    vertexShader: `
+      #include <common>
+      #include <skinning_pars_vertex>
+      varying vec3 vNghi; uniform float uLift;
+      void main(){
+        vNghi = position;
+        #include <skinbase_vertex>
+        #include <begin_vertex>
+        #include <skinning_vertex>
+        vec4 mv = modelViewMatrix * vec4(transformed, 1.);
+        mv.xyz *= 1. - uLift / length(mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying vec3 vNghi; uniform sampler2D uMat; uniform vec3 uTam, uAnhSang; uniform float uCam, uHH;
+      void main(){
+        vec3 d = vNghi - uTam; vec2 uv = vec2(atan(d.x, d.z) * 57.29578 / 200. + .5, (vNghi.y - uCam) / uHH);
+        if (uv.x < .01 || uv.x > .99 || uv.y < .005 || uv.y > .995) discard;
+        vec4 c = texture2D(uMat, uv); if (c.a < .02) discard;
+        gl_FragColor = vec4(c.rgb * uAnhSang, c.a);
+        #include <colorspace_fragment>
+      }`,
+  });
+  return m;
+}
+
 // viền mực: vỏ nở ra theo pháp tuyến trong không gian màn hình, bề dày tính bằng px ở khung 1080
 export function outlineMaterial(pc, day = 1) {
   return new THREE.ShaderMaterial({

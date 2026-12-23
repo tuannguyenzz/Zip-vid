@@ -3,6 +3,7 @@ import { THREE } from '../vendor/moodreel/kit/three.js';
 import { Character } from './character.js';
 import { SHARED } from './materials.js';
 import { EMOTIONS } from './face.js';
+import { COMIC, comicFace } from './face-comic.js';
 import * as D from './poses.js';
 const Q = new URLSearchParams(location.search), pc = Q.get('style') || 'toon', cv = document.getElementById('c'), g = cv.getContext('2d');
 export function createStage(w, h) {
@@ -11,15 +12,17 @@ export function createStage(w, h) {
   return { r, s, cam, den };
 }
 const nap = async () => {
+  for (const a of (Q.get('motions') || '').split(',').filter(Boolean)) D.addMotion(a, await (await fetch(`/assets/motions/${a}.json`)).json());
   const nv = await Character.load(Q.get('model'), pc), H = nv.meta.height, loai = Q.get('view') || 'turnaround';
   const o = []; const O = (ten, yaw, dang, mat = {}, gan = 0) => o.push({ ten, yaw, dang, mat, gan });
   const dung = D.breathe(D.standPose(), 0.4);
   if (loai === 'turnaround') { for (let i = 0; i < 8; i++) O(['Chính diện', 'Chéo 45°', 'Ngang', 'Chéo sau', 'Sau lưng', 'Chéo sau', 'Ngang', 'Chéo 45°'][i], i * 45, dung); for (let i = 0; i < 8; i++) O('Đi · ' + i * 45 + '°', i * 45, D.walk(i / 8 + 0.06)); }
   if (loai === 'expressions') if (Q.get('brief')) { O('chính diện', 0, dung, EMOTIONS.neutral, 1); O('chéo', 38, dung, EMOTIONS.happy, 1); O('ngang', 90, dung, EMOTIONS.neutral, 1); } else for (const [i, k] of ['neutral', 'happy', 'laughing', 'sad', 'angry', 'surprised', 'sly', 'crying'].entries()) O(k, i % 2 ? 24 : -18, dung, EMOTIONS[k], 1);
+  if (loai === 'comic') { nv.enableComicFace(); for (const [i, k] of Object.keys(COMIC).entries()) O(k, [-24, 0, 24, 38][i % 4], dung, { comic: comicFace(k) }, 1); }
   if (loai === 'poses') for (const [k, yaw, t, m] of [['wave', 10, 1.0, 'happy'], ['openArms', -15, 1, 'laughing'], [nv.meta.isObject ? 'handsOnHips' : 'crossArms', 20, 1, 'sly'], ['rubHands', 30, 1, 'sly'], ['cry', 25, 1, 'crying'], ['kneel', 40, 1.2, 'happy'], ['point', 35, 1, 'determined'], ['bow', 60, 1.2, 'happy'], ['scratchHead', -20, 1, 'shy'], [Q.get('nanh') ? 'handsOnHips' : 'surprised', 15, 1, 'surprised'], ['cheer', 0, 1, 'laughing'], ['laugh', 30, 1, 'laughing'], ['fall', 30, 2, 'tired'], ['sit', 55, 1.4, 'neutral'], ['offer', 45, 1, 'happy'], ['talk', 20, 1, 'happy']]) O(k, yaw, D.applyGesture(dung, k, t, 2.6), EMOTIONS[m]);
   if (loai === 'walk') { for (let i = 0; i < 8; i++) O('đi ' + i + '/8', 90, D.walk(i / 8)); for (let i = 0; i < 8; i++) O('chạy ' + i + '/8', 90, D.run(i / 8)); }
   if (loai === 'closeup') for (const lam of Q.get('action').split(',')) for (const [yaw, t] of [[0, 1], [-35, 1], [-90, 1], [-25, 0.18]]) O(`${lam} ${t}s · ${yaw}°`, yaw, D.applyGesture(dung, lam, t, 2.6), EMOTIONS[lam === 'cry' ? 'crying' : 'happy'], 1); // cận cảnh một động tác: ?view=closeup&action=cry
-  const cot = Q.get('brief') ? 3 : ['expressions', 'closeup'].includes(loai) ? 4 : 8, hang = Math.ceil(o.length / cot), w = Q.get('brief') ? 400 : ['expressions', 'closeup'].includes(loai) ? 480 : 240, h = 480; cv.width = cot * w; cv.height = hang * h;
+  const cot = Q.get('brief') ? 3 : ['expressions', 'closeup', 'comic'].includes(loai) ? 4 : 8, hang = Math.ceil(o.length / cot), w = Q.get('brief') ? 400 : ['expressions', 'closeup', 'comic'].includes(loai) ? 480 : 240, h = 480; cv.width = cot * w; cv.height = hang * h;
   const { r, s, cam, den } = createStage(w, h); s.add(nv.root); SHARED.khung.value.set(w, h); SHARED.ti_le.value = Math.min(1, h / 1080 * 1.35);
   const gl = r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'); window.GPU = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?';
   window.PENETRATION = [];

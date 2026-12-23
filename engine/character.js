@@ -2,7 +2,7 @@
 // xoay xương: thân và tay theo góc, chân theo điểm đặt (IK), tay bị đẩy ra khỏi thân và phụ kiện, khăn/thẻ/tóc đung đưa.
 import { THREE } from '../vendor/moodreel/kit/three.js';
 import * as figure from '../vendor/moodreel/kit/figure.js';
-import { STYLES, toonMaterial, outlineMaterial, shadeColor } from './materials.js';
+import { STYLES, toonMaterial, outlineMaterial, marksMaterial, shadeColor } from './materials.js';
 import { Face } from './face.js';
 
 const RAD = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), kep = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -25,7 +25,7 @@ export class Character {
     const pc = STYLES[ten_pc]; this.pc = pc; this.ten_pc = ten_pc;
     const meta = await (await fetch(url + '.meta.json')).json(), c = meta.character; this.meta = meta; this.c = c;
     const mau = { ...DEFAULT_COLORS, ...(c.colors || {}) }, da_toi = '#' + shadeColor(mau.skin, pc).getHexString();
-    this.face = new Face(meta, ten_pc, { da: mau.skin, da_toi, toc: mau.brows || mau.hair, muc: pc.muc, mat: mau.iris, mat_sang: mau.irisLight, nu: c.female, tran: (c.hair && c.hair.hairline) || 0.74, re_ngoi: c.hair && c.hair.middlePart, mui: c.nose ?? 1, mat_kieu: c.eyeShape, may_kieu: c.browShape, moi: c.lips, mau_moi: mau.lips, mat_to: c.eyeSize, vat: meta.isObject, chu_than: c.bodyText, mau_chu_than: c.bodyTextColor, may_day: c.browThickness, rau_lun: c.stubble && ten_pc === 'scifi' ? da_toi : null });
+    this.face = new Face(meta, ten_pc, { da: mau.skin, da_toi, toc: mau.brows || mau.hair, muc: pc.muc, mat: mau.iris, mat_sang: mau.irisLight, nu: c.female, tran: (c.hair && c.hair.hairline) || 0.74, re_ngoi: c.hair && c.hair.middlePart, che_tran: this._che_tran(meta), toc_mai: c.hair && c.hair.bangs > 0, mui: c.nose ?? 1, mat_kieu: c.eyeShape, may_kieu: c.browShape, moi: c.lips, mau_moi: mau.lips, mat_to: c.eyeSize, vat: meta.isObject, chu_than: c.bodyText, mau_chu_than: c.bodyTextColor, may_day: c.browThickness, rau_lun: c.stubble && ten_pc === 'scifi' ? da_toi : null });
     const kho = {}, tao = (p, m) => {
       const k = m; if (kho[k]) return kho[k];
       if (m === 'faceSkin') return (kho[k] = toonMaterial(mau.skin, pc, { nguong: pc.nguong * 0.42, mat: { texture: this.face.texture, tam: meta.faceCenter, cam: meta.chinY, hh: meta.headHeight }, cao: meta.height }));
@@ -47,6 +47,8 @@ export class Character {
     this.da_tay = {}; for (const m of f.meshes) { const k = /^([lr])_(?:hand|sleeve_cuff)$/.exec(m.name); if (k) { const n = m.geometry.attributes.position.count, b = Math.max(1, Math.floor(n / (m.name.endsWith('hand') ? 260 : 90))); (this.da_tay[k[1]] ||= []).push({ m, i: Array.from({ length: Math.floor(n / b) }, (_, j) => j * b) }); } }
     this._bo = null; this.penetration = 0;
   }
+  _che_tran(meta) { return (meta.character.accessories || []).some((a) => /hat|fedora|headwrap|headband|turban|cap/i.test(typeof a === 'string' ? a : a.name)); } // mũ, khăn che trán
+  enableComicFace() { const h = this.f.meshes.find((m) => m.name === 'head'), o = new THREE.SkinnedMesh(h.geometry, marksMaterial(this.face.enableMarks(), this.meta, this._che_tran(this.meta) ? 0.02 : 0.05)); o.bind(this.f.skeleton, new THREE.Matrix4()); o.frustumCulled = false; o.name = 'face_marks'; o.renderOrder = 2; this.f.root.add(o); }
   // vị trí thế giới của một điểm nghỉ gắn trên xương
   diem(xuong, p) { const b = this.f.bones[xuong]; return V(p.x, p.y, p.z).sub(this.nghi[xuong]).applyMatrix4(b.matrixWorld); }
 
@@ -104,6 +106,7 @@ export class Character {
     const hc = this.meta.bodyHeight || H; B.hips.position.x += p.hong.sang * hc; B.hips.position.y += p.hong.len * hc; B.hips.position.z += p.hong.truoc * hc; B.hips.quaternion.copy(eul(p.hong.gap, p.hong.xoay, p.hong.nghieng));
     for (const [b, k] of [['spine', 0.30], ['spine2', 0.35], ['chest', 0.35]]) B[b].quaternion.copy(eul(p.lung.gap * k, p.lung.xoay * k, p.lung.nghieng * k));
     B.neck.quaternion.copy(eul(p.dau.gap * 0.4, p.dau.xoay * 0.42, p.dau.nghieng * 0.45)); B.head.quaternion.copy(eul(p.dau.gap * 0.6, p.dau.xoay * 0.58, p.dau.nghieng * 0.55));
+    const nay = p.dau.nay || 0; B.head.scale.set(1 - nay * 0.5, 1 + nay, 1 - nay * 0.5); // đầu nảy khi đổi mặt
     f.root.updateMatrixWorld(true); this.penetration = 0;
     for (const s of ['l', 'r']) {
       const k = s === 'l' ? 1 : -1, t = s === 'l' ? p.tayL : p.tayR, d0 = this.nghi[`${s}_forearm`].clone().sub(this.nghi[`${s}_upperarm`]).normalize();
