@@ -175,7 +175,7 @@ export class Character {
   // tư thế tại t, có khăn/thẻ/tóc đung đưa. dang(t) phải là hàm thuần; mô phỏng bước cố định từ t0 nên tua tới lui đều như nhau
   update(t, dang, t0 = 0) {
     if (!this.lo_xo.length) { this.setPose(dang(t)); return; }
-    const h = 1 / 48, n = Math.max(0, Math.round((t - t0) / h));
+    const h = 1 / (this.stepRate ?? 48), n = Math.max(0, Math.round((t - t0) / h));
     if (!this._bo || this._bo.dang !== dang || this._bo.t0 !== t0) this._bo = { dang, t0, luu: [] };
     const luu = this._bo.luu;
     const buoc = (i) => {

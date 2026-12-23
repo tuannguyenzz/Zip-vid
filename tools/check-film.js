@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { setNames } from '../engine/sets.js';
 import { filmUrl, openPage, withBrowser } from './browser.js';
 import { buildCharacters } from './build-characters.js';
 import { loadCues } from './cues.js';
@@ -17,7 +18,7 @@ if (film.id !== slug) errors.push(`"id" trong film.json là "${film.id}", phải
 for (const [actor, c] of Object.entries(film.characters)) if (!c.voiceOnly) try { findCharacter(c.character, slug); } catch (e) { errors.push(`${actor}: ${e.message}`); }
 for (const id of cues.missing) errors.push(`thiếu giọng: ${id}`);
 for (const scene of film.scenes) {
-  if (!fs.existsSync(path.join(ROOT, `assets/backgrounds/${film.backgroundStyle || style}/${scene.background}-back.svg`))) errors.push(`${scene.id}: không có nền "${scene.background}" cho ${film.backgroundStyle || style}`);
+  if (film.backgroundStyle === '3d' ? !setNames.includes(scene.background) : !fs.existsSync(path.join(ROOT, `assets/backgrounds/${film.backgroundStyle || style}/${scene.background}-back.svg`))) errors.push(`${scene.id}: không có nền "${scene.background}" cho ${film.backgroundStyle || style}`);
   for (const x of scene.dialogue || []) { if (x.text && !film.characters[x.actor]) errors.push(`${x.id}: nhân vật "${x.actor}" chưa khai báo`); if (x.text && Buffer.byteLength(x.spokenText || x.text) > MAX_TTS_BYTES) errors.push(`${x.id}: câu quá dài cho máy đọc, tách làm hai`); }
 }
 for (const x of cues.sounds) if (!findSound(slug, 'sfx', x.name)) errors.push(`không có tiếng động "${x.name}"`);
@@ -55,7 +56,7 @@ const mp4 = option(args, '--mp4');
 if (mp4) {
   const { streams } = JSON.parse(runFfmpeg(['-v', 'error', '-show_entries', 'stream=codec_type,width,height,r_frame_rate,duration', '-of', 'json', mp4], ffprobe()).stdout), video = streams.find((s) => s.codec_type === 'video'), audio = streams.find((s) => s.codec_type === 'audio');
   console.log(`mp4: ${video.width}x${video.height} · ${video.r_frame_rate} · hình ${(+video.duration).toFixed(2)}s · tiếng ${audio ? (+audio.duration).toFixed(2) + 's' : 'KHÔNG CÓ'}`);
-  if (!audio) errors.push('file không có tiếng'); if (video.r_frame_rate !== '24/1') errors.push('không phải 24 khung/giây'); if (Math.abs(+video.duration - cues.duration) > 0.1) notes.push(`file dài ${(+video.duration).toFixed(2)}s, phim ${cues.duration.toFixed(2)}s`);
+  if (!audio) errors.push('file không có tiếng'); if (video.r_frame_rate !== `${film.fps ?? 24}/1`) errors.push(`không phải ${film.fps ?? 24} khung/giây`); if (Math.abs(+video.duration - cues.duration) > 0.1) notes.push(`file dài ${(+video.duration).toFixed(2)}s, phim ${cues.duration.toFixed(2)}s`);
 }
 console.log(`dài ${cues.duration.toFixed(1)}s · ${cues.dialogue.length} câu · ${film.scenes.length} cảnh`); for (const x of notes) console.log('NHẮC ', x); for (const x of errors) console.log('LỖI  ', x);
 console.log(errors.length ? `KHÔNG ĐẠT (${errors.length} lỗi)` : 'ĐẠT'); process.exitCode = errors.length ? 1 : 0;

@@ -2,9 +2,8 @@
  "id": "motion-trial",
  "title": "So sánh chuyển động",
  "style": "scifi",
- "backgroundStyle": "toon",
+ "backgroundStyle": "3d",
  "allowExternalTts": false,
- "poseRate": 24,
  "gait": {
   "natural": 1
  },
@@ -288,7 +287,7 @@
      ],
      "color": "#9fe0ff",
      "side": "right",
-     "y": 60
+     "y": 24
     },
     {
      "at": "s02_04+1.8",
@@ -311,7 +310,158 @@
      "side": "left"
     }
    ]
+  },
+  {
+   "id": "s09",
+   "background": "village-gate-night",
+   "wind": 0.8,
+   "lightColor": "#9aa6da",
+   "cast": [
+    {
+     "actor": "trinh",
+     "x": 3.6,
+     "z": 0.9,
+     "facing": 265,
+     "emotion": "determined"
+    },
+    {
+     "actor": "writer",
+     "x": 4.5,
+     "z": 1.1,
+     "facing": 265,
+     "emotion": "shy"
+    }
+   ],
+   "dialogue": [
+    {
+     "id": "arrive",
+     "wait": 4.6,
+     "pauseBefore": 0
+    },
+    {
+     "id": "s09_06",
+     "actor": "writer",
+     "text": "Kệ xác nó, đi về!",
+     "pauseBefore": 0.4
+    },
+    {
+     "id": "s09_07",
+     "actor": "trinh",
+     "text": "Đồ vô nhân đạo! Biết người ta chết, mà mình kệ người ta à?",
+     "pauseBefore": 0.2
+    },
+    {
+     "id": "s09_08",
+     "actor": "trinh",
+     "text": "Bẩm cụ! Có một đảng thù cụ, định hại cụ, đúng tám giờ tối nay!",
+     "pauseBefore": 0.3
+    },
+    {
+     "id": "end9",
+     "wait": 1.6,
+     "pauseBefore": 0
+    }
+   ],
+   "events": [
+    {
+     "at": 0,
+     "actor": "trinh",
+     "action": "walk",
+     "to": [
+      0.5,
+      -0.2
+     ]
+    },
+    {
+     "at": 0,
+     "actor": "writer",
+     "action": "walk",
+     "to": [
+      1.35,
+      0.35
+     ]
+    },
+    {
+     "at": "arrive+4",
+     "actor": "trinh",
+     "lookAt": "writer"
+    },
+    {
+     "at": "arrive+3.6",
+     "actor": "writer",
+     "lookAt": "trinh"
+    },
+    {
+     "at": "s09_06",
+     "actor": "writer",
+     "emotion": "panicked"
+    },
+    {
+     "at": "s09_07",
+     "actor": "trinh",
+     "emotion": "furious"
+    },
+    {
+     "at": "s09_07+0.1",
+     "actor": "trinh",
+     "action": "insult",
+     "duration": 3
+    },
+    {
+     "at": "s09_07+0.8",
+     "actor": "writer",
+     "emotion": "shy"
+    },
+    {
+     "at": "s09_08-0.2",
+     "actor": "trinh",
+     "action": "turn",
+     "to": 180
+    },
+    {
+     "at": "s09_08-0.2",
+     "actor": "trinh",
+     "lookAt": null
+    },
+    {
+     "at": "s09_08",
+     "actor": "trinh",
+     "emotion": "determined"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "size": "wide",
+     "x": 1.4,
+     "width": 5.6,
+     "truck": -2.6
+    },
+    {
+     "at": "s09_06-0.1",
+     "size": "medium",
+     "target": "writer",
+     "angle": -34
+    },
+    {
+     "at": "s09_07-0.1",
+     "size": "medium",
+     "target": "trinh",
+     "angle": -36,
+     "pushIn": 0.12
+    },
+    {
+     "at": "s09_08-0.1",
+     "size": "wide",
+     "x": 0.6,
+     "width": 6.4,
+     "angle": -16,
+     "orbit": 34
+    }
+   ]
   }
  ],
- "faceStyle": "comic"
+ "faceStyle": "comic",
+ "fps": 60,
+ "motionStyle": "fluid"
 }

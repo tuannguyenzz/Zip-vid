@@ -15,7 +15,7 @@ const [film, job, ...args] = process.argv.slice(2);
 if (!film || !['video', 'stills', 'models'].includes(job)) { console.error('cách dùng: xem đầu file tools/render.js'); process.exit(2); }
 if (job === 'models') { buildCharacters(film, parseStyles(option(args, '--style', STYLES.join(',')))); process.exit(0); }
 
-const FPS = 24, { previews } = filmPaths(film), [style] = parseStyles(option(args, '--style', readFilm(film).style || 'toon'));
+const FPS = readFilm(film).fps ?? 24, { previews } = filmPaths(film), [style] = parseStyles(option(args, '--style', readFilm(film).style || 'toon'));
 const outFile = (name) => { const f = path.resolve(option(args, '--out', path.join(previews, name))); fs.mkdirSync(path.dirname(f), { recursive: true }); return f; };
 buildCharacters(film, [style]);
 

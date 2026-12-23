@@ -3,8 +3,8 @@
 import { THREE } from '../vendor/moodreel/kit/three.js';
 
 export const STYLES = {
-  toon: { muc: '#2b1d26', net: 3.6, rung: 0.0, nguong: 0.30, mem: 0.035, toi: 0.30, toi_mau: '#5a2f55', sang: 0.0, nhip: 2 },
-  scifi: { muc: '#1a1220', net: 6.2, rung: 0.32, nguong: 0.24, mem: 0.008, toi: 0.26, toi_mau: '#3a2450', sang: 0.0, nhip: 2 },
+  toon: { muc: '#2b1d26', net: 3.2, rung: 0.0, nguong: 0.26, mem: 0.035, toi: 0.20, toi_mau: '#5a2f55', sang: 0.0, nhip: 2 },
+  scifi: { muc: '#1a1220', net: 4.2, rung: 0.32, nguong: 0.20, mem: 0.008, toi: 0.16, toi_mau: '#3a2450', sang: 0.0, nhip: 2 },
 };
 // đồng bộ cho mọi chất liệu: số hình vẽ hiện tại (để nét rung theo hình, không theo khung) và kích thước khung
 export const SHARED = { hinh: { value: 0 }, khung: { value: new THREE.Vector2(1920, 1080) }, ti_le: { value: 1 }, anh_sang: { value: new THREE.Color('#ffffff') } }; // anh_sang: màu ánh sáng của cảnh, nhân vào màu nhân vật
@@ -105,7 +105,7 @@ export function marksMaterial(texture, meta, lift = 0.05) {
   return m;
 }
 
-// viền mực: vỏ nở ra theo pháp tuyến trong không gian màn hình, bề dày tính bằng px ở khung 1080
+// viền mực: vỏ nở ra theo pháp tuyến trong không gian màn hình, bề dày tính bằng px ở khung 1080; đứng xa máy hơn 2,8 m thì mảnh dần
 export function outlineMaterial(pc, day = 1) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -124,9 +124,10 @@ export function outlineMaterial(pc, day = 1) {
         vec4 mv = modelViewMatrix * vec4(transformed, 1.);
         vec3 n = normalize(normalMatrix * objectNormal);
         gl_Position = projectionMatrix * mv;
+        float xa = clamp(2.8 / -mv.z, .45, 1.);
         float r = 1. + uRung * (nhieu(position * 26. + mod(uHinh, 3.) * 13.1) - .5) * 2.;
         vec2 h = n.xy / max(length(n.xy), 1e-4) * smoothstep(0., .25, length(n.xy));
-        gl_Position.xy += h * uDay * r * uTiLe / uKhung.y * 2. * vec2(uKhung.y / uKhung.x, 1.) * gl_Position.w;
+        gl_Position.xy += h * uDay * xa * r * uTiLe / uKhung.y * 2. * vec2(uKhung.y / uKhung.x, 1.) * gl_Position.w;
       }`,
     fragmentShader: `uniform vec3 uMuc; void main(){ gl_FragColor = vec4(uMuc, 1.); #include <colorspace_fragment>
     }`.replace('1.); #include', '1.);\n#include'),
