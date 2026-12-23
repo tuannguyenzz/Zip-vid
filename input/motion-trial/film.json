@@ -4,9 +4,6 @@
  "style": "scifi",
  "backgroundStyle": "3d",
  "allowExternalTts": false,
- "gait": {
-  "natural": 1
- },
  "characters": {
   "trinh": {
    "character": "amateur-detective",
@@ -27,7 +24,14 @@
    "subtitleColor": "#9fe3ff"
   }
  },
- "music": [],
+ "music": [
+  {
+   "name": "night-ambience",
+   "from": "s09",
+   "volume": 0.09,
+   "layer": true
+  }
+ ],
  "scenes": [
   {
    "id": "s02",
@@ -309,25 +313,26 @@
      "color": "#ffcf3f",
      "side": "left"
     }
-   ]
+   ],
+   "wind": 0.35
   },
   {
    "id": "s09",
    "background": "village-gate-night",
-   "wind": 0.8,
+   "wind": 1,
    "lightColor": "#9aa6da",
    "cast": [
     {
      "actor": "trinh",
-     "x": 3.6,
+     "x": 4.3,
      "z": 0.9,
      "facing": 265,
      "emotion": "determined"
     },
     {
      "actor": "writer",
-     "x": 4.5,
-     "z": 1.1,
+     "x": 5.2,
+     "z": 1.3,
      "facing": 265,
      "emotion": "shy"
     }
@@ -335,7 +340,7 @@
    "dialogue": [
     {
      "id": "arrive",
-     "wait": 4.6,
+     "wait": 6.2,
      "pauseBefore": 0
     },
     {
@@ -348,17 +353,17 @@
      "id": "s09_07",
      "actor": "trinh",
      "text": "Đồ vô nhân đạo! Biết người ta chết, mà mình kệ người ta à?",
-     "pauseBefore": 0.2
+     "pauseBefore": 1.6
     },
     {
      "id": "s09_08",
      "actor": "trinh",
      "text": "Bẩm cụ! Có một đảng thù cụ, định hại cụ, đúng tám giờ tối nay!",
-     "pauseBefore": 0.3
+     "pauseBefore": 2
     },
     {
      "id": "end9",
-     "wait": 1.6,
+     "wait": 1.4,
      "pauseBefore": 0
     }
    ],
@@ -367,27 +372,64 @@
      "at": 0,
      "actor": "trinh",
      "action": "walk",
+     "via": [
+      [
+       2.7,
+       1.5
+      ],
+      [
+       1.3,
+       0.9
+      ]
+     ],
      "to": [
-      0.5,
-      -0.2
-     ]
+      0.4,
+      -0.1
+     ],
+     "speed": 1.05
     },
     {
      "at": 0,
      "actor": "writer",
      "action": "walk",
+     "gait": {
+      "clip": "crouch-walk"
+     },
+     "via": [
+      [
+       3.6,
+       1.2
+      ]
+     ],
      "to": [
-      1.35,
-      0.35
-     ]
+      2.2,
+      0.75
+     ],
+     "speed": 1.15
     },
     {
-     "at": "arrive+4",
+     "at": 5,
+     "actor": "writer",
+     "action": "walk",
+     "to": [
+      1.45,
+      0.3
+     ],
+     "speed": 1.1
+    },
+    {
+     "at": "arrive.end-1.3",
+     "actor": "trinh",
+     "action": "turn",
+     "to": 80
+    },
+    {
+     "at": "arrive.end-1",
      "actor": "trinh",
      "lookAt": "writer"
     },
     {
-     "at": "arrive+3.6",
+     "at": "arrive.end-1.4",
      "actor": "writer",
      "lookAt": "trinh"
     },
@@ -395,6 +437,30 @@
      "at": "s09_06",
      "actor": "writer",
      "emotion": "panicked"
+    },
+    {
+     "at": "s09_06.end-0.6",
+     "actor": "writer",
+     "action": "run",
+     "gait": {
+      "stretch": 0.5
+     },
+     "via": [
+      [
+       2.2,
+       0.75
+      ]
+     ],
+     "to": [
+      3.3,
+      0.7
+     ],
+     "speed": 0.95
+    },
+    {
+     "at": "s09_06.end-0.6",
+     "actor": "writer",
+     "lookAt": null
     },
     {
      "at": "s09_07",
@@ -413,15 +479,56 @@
      "emotion": "shy"
     },
     {
-     "at": "s09_08-0.2",
-     "actor": "trinh",
-     "action": "turn",
-     "to": 180
+     "at": "s09_07+0.7",
+     "actor": "writer",
+     "action": "walk",
+     "via": [
+      [
+       2.6,
+       0.9
+      ]
+     ],
+     "to": [
+      1.7,
+      0.2
+     ]
     },
     {
-     "at": "s09_08-0.2",
+     "at": "s09_07+1.6",
+     "actor": "writer",
+     "lookAt": "trinh"
+    },
+    {
+     "at": "s09_07.end-0.1",
      "actor": "trinh",
      "lookAt": null
+    },
+    {
+     "at": "s09_07.end-0.1",
+     "actor": "trinh",
+     "action": "walk",
+     "via": [
+      [
+       0.7,
+       -0.7
+      ]
+     ],
+     "to": [
+      0.78,
+      -1.4
+     ]
+    },
+    {
+     "at": "s09_08-0.3",
+     "actor": "trinh",
+     "action": "turn",
+     "to": 118
+    },
+    {
+     "at": "s09_08+0.1",
+     "actor": "trinh",
+     "action": "interact",
+     "duration": 2
     },
     {
      "at": "s09_08",
@@ -433,35 +540,67 @@
     {
      "at": 0,
      "size": "wide",
-     "x": 1.4,
-     "width": 5.6,
-     "truck": -2.6
+     "x": 0.5,
+     "width": 9.6,
+     "offsetY": 0.3,
+     "fov": 44,
+     "angle": -30,
+     "orbit": 14,
+     "pushIn": 0.1
+    },
+    {
+     "at": 3,
+     "size": "wide",
+     "x": 1.3,
+     "width": 5,
+     "fov": 38,
+     "angle": 26,
+     "orbit": -16,
+     "truck": -1.4
     },
     {
      "at": "s09_06-0.1",
      "size": "medium",
      "target": "writer",
-     "angle": -34
+     "angle": -34,
+     "offsetX": 0.16
+    },
+    {
+     "at": "s09_06.end-0.35",
+     "size": "wide",
+     "x": 1.9,
+     "width": 5.2,
+     "fov": 38,
+     "angle": -24
     },
     {
      "at": "s09_07-0.1",
      "size": "medium",
      "target": "trinh",
-     "angle": -36,
+     "angle": 40,
      "pushIn": 0.12
     },
     {
-     "at": "s09_08-0.1",
+     "at": "s09_07.end-0.2",
      "size": "wide",
-     "x": 0.6,
-     "width": 6.4,
-     "angle": -16,
-     "orbit": 34
+     "x": 0.9,
+     "width": 4.8,
+     "offsetY": 0.06,
+     "fov": 36,
+     "angle": -10,
+     "orbit": 30
+    }
+   ],
+   "sounds": [
+    {
+     "at": "s09_08+0.7",
+     "name": "chime",
+     "volume": 0.6
     }
    ]
   }
  ],
  "faceStyle": "comic",
  "fps": 60,
- "motionStyle": "fluid"
+ "motionStyle": "rpg"
 }

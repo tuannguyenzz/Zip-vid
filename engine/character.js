@@ -2,7 +2,8 @@
 // xoay xương: thân và tay theo góc, chân theo điểm đặt (IK), tay bị đẩy ra khỏi thân và phụ kiện, khăn/thẻ/tóc đung đưa.
 import { THREE } from '../vendor/moodreel/kit/three.js';
 import * as figure from '../vendor/moodreel/kit/figure.js';
-import { STYLES, toonMaterial, outlineMaterial, marksMaterial, shadeColor } from './materials.js';
+import { STYLES, toonMaterial, outlineMaterial, marksMaterial, noWind, shadeColor } from './materials.js';
+import { gust } from './depth.js';
 import { Face } from './face.js';
 
 const RAD = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), kep = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,18 +27,23 @@ export class Character {
     const meta = await (await fetch(url + '.meta.json')).json(), c = meta.character; this.meta = meta; this.c = c;
     const mau = { ...DEFAULT_COLORS, ...(c.colors || {}) }, da_toi = '#' + shadeColor(mau.skin, pc).getHexString();
     this.face = new Face(meta, ten_pc, { da: mau.skin, da_toi, toc: mau.brows || mau.hair, muc: pc.muc, mat: mau.iris, mat_sang: mau.irisLight, nu: c.female, tran: (c.hair && c.hair.hairline) || 0.74, re_ngoi: c.hair && c.hair.middlePart, che_tran: this._che_tran(meta), toc_mai: c.hair && c.hair.bangs > 0, mui: c.nose ?? 1, mat_kieu: c.eyeShape, may_kieu: c.browShape, moi: c.lips, mau_moi: mau.lips, mat_to: c.eyeSize, vat: meta.isObject, chu_than: c.bodyText, mau_chu_than: c.bodyTextColor, may_day: c.browThickness, rau_lun: c.stubble && ten_pc === 'scifi' ? da_toi : null });
+    this.gio = noWind().gio; const bay = {}, wind = (m) => (bay[m] ||= { gio: this.gio, vung: noWind().vung }); // mỗi chất liệu một vùng bay, chung một luồng gió
     const kho = {}, tao = (p, m) => {
       const k = m; if (kho[k]) return kho[k];
       if (m === 'faceSkin') return (kho[k] = toonMaterial(mau.skin, pc, { nguong: pc.nguong * 0.42, mat: { texture: this.face.texture, tam: meta.faceCenter, cam: meta.chinY, hh: meta.headHeight }, cao: meta.height }));
       const hoa = { scarf: 'checkered', headwrap: 'swirl', hair: 'hair' }[m];
-      return (kho[k] = toonMaterial(mau[m] || '#cccccc', pc, { cao: meta.height, hoa: (c.patterns && c.patterns[m]) || hoa, cam: meta.chinY, hh: meta.headHeight, mau2: mau[m + '2'] || (m === 'hair' ? '#' + new THREE.Color(mau.hair).lerp(new THREE.Color('#d8a987'), 0.20).getHexString() : undefined) }));
+      kho[k] = toonMaterial(mau[m] || '#cccccc', pc, { wind: wind(m), cao: meta.height, hoa: (c.patterns && c.patterns[m]) || hoa, cam: meta.chinY, hh: meta.headHeight, mau2: mau[m + '2'] || (m === 'hair' ? '#' + new THREE.Color(mau.hair).lerp(new THREE.Color('#d8a987'), 0.20).getHexString() : undefined) }); kho[k].userData.key = m; return kho[k];
     };
     const f = (this.f = await figure.load(url + '.json', { material: tao }));
     const manh = /button|card_|necktie|fedora_band|placket|bodice|pocket|patch|skirt|headband|medallion|lanyard|strap|handle|^ring|hat_rings|mustache|glasses/;
     const V1 = outlineMaterial(pc, 1), V2 = outlineMaterial(pc, 0.5);
+    const H = meta.height, day = (n) => { const g = f.meshes.find((m) => m.name === n)?.geometry; g?.computeBoundingBox(); return g?.boundingBox; }, ao = day('top'), cv = day('necktie');
+    const quan = f.meshes.find((m) => m.name === 'pants')?.geometry; if (ao && quan) { const p = quan.attributes.position, n = quan.attributes.normal; for (let i = 0; i < p.count; i++) { const k = kep((p.getY(i) - ao.min.y - 0.015) / 0.04, 0, 1) * 0.018; if (k) p.setXYZ(i, p.getX(i) - n.getX(i) * k, p.getY(i), p.getZ(i) - n.getZ(i) * k); } } // phần quần khuất dưới áo co vào, để cúi người không chọc thủng áo
+    if (ao && ao.min.y < H * 0.36) for (const k of ['top', 'topTrim', 'trim']) wind(k).vung.value.set(H * 0.42, ao.min.y, 0.075, 0); // áo dài: vạt dưới đùi bay, tay áo ở cao hơn nên đứng yên
+    if (cv) wind('necktie').vung.value.set(cv.max.y - 0.05, cv.min.y, 0.07, 0); wind('hair').vung.value.set(meta.chinY + meta.headHeight * 0.86, meta.chinY + meta.headHeight * 1.05, 0.03, 0);
     for (const m of [...f.meshes]) {
       m.castShadow = !manh.test(m.name); m.receiveShadow = m.name !== 'head';
-      const o = new THREE.SkinnedMesh(m.geometry, manh.test(m.name) ? V2 : V1); o.bind(f.skeleton, new THREE.Matrix4()); o.frustumCulled = false; o.name = 'outline_' + m.name; o.renderOrder = -1; f.root.add(o);
+      const o = new THREE.SkinnedMesh(m.geometry, bay[m.material.userData.key]?.vung.value.z ? outlineMaterial(pc, manh.test(m.name) ? 0.5 : 1, bay[m.material.userData.key]) : manh.test(m.name) ? V2 : V1); o.bind(f.skeleton, new THREE.Matrix4()); o.frustumCulled = false; o.name = 'outline_' + m.name; o.renderOrder = -1; f.root.add(o);
     }
     this.root = new THREE.Group(); this.root.add(f.root);
     this.nghi = {}; for (const [b, v] of Object.entries(f.rest)) this.nghi[b] = v.clone();
@@ -48,6 +54,7 @@ export class Character {
     this._bo = null; this.penetration = 0;
   }
   _che_tran(meta) { return (meta.character.accessories || []).some((a) => /hat|fedora|headwrap|headband|turban|cap/i.test(typeof a === 'string' ? a : a.name)); } // mũ, khăn che trán
+  blow(t, strength) { const a = this.root.rotation.y; this.gio.value.set(Math.cos(a), Math.sin(a), t, strength * gust(t, this.root.position.x)); } // gió thổi về +x của sân khấu, đổi sang hướng của thân
   enableComicFace() { const h = this.f.meshes.find((m) => m.name === 'head'), o = new THREE.SkinnedMesh(h.geometry, marksMaterial(this.face.enableMarks(), this.meta, this._che_tran(this.meta) ? 0.02 : 0.05)); o.bind(this.f.skeleton, new THREE.Matrix4()); o.frustumCulled = false; o.name = 'face_marks'; o.renderOrder = 2; this.f.root.add(o); }
   // vị trí thế giới của một điểm nghỉ gắn trên xương
   diem(xuong, p) { const b = this.f.bones[xuong]; return V(p.x, p.y, p.z).sub(this.nghi[xuong]).applyMatrix4(b.matrixWorld); }

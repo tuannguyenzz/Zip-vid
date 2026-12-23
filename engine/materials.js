@@ -15,6 +15,10 @@ float nhieu(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
              mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 
+// gió trên nhân vật: gio = [hướng x, hướng z theo thân, giây, sức gió], vung = [cao độ đứng yên, cao độ bay mạnh nhất, biên độ m]
+const BAY = 'uniform vec4 uGio, uVung;\nvec3 gioBay(vec3 p){ float w = clamp((p.y - uVung.x) / (uVung.y - uVung.x), 0., 1.); return vec3(uGio.x, 0., uGio.y) * uGio.w * uVung.z * w * w * (.6 + .3 * sin(uGio.z * 6.1 - p.y * 11. + p.x * 7.) + .16 * sin(uGio.z * 9.7 + p.z * 13. - p.y * 6.)); }\n';
+export const noWind = () => ({ gio: { value: new THREE.Vector4() }, vung: { value: new THREE.Vector4(0, 1, 0, 0) } });
+
 export function shadeColor(mau, pc) {
   const c = new THREE.Color(mau), t = new THREE.Color(pc.toi_mau);
   return c.clone().lerp(t, pc.toi).multiplyScalar(0.94);
@@ -26,12 +30,12 @@ export function toonMaterial(mau, pc, opt = {}) {
   const u = { uMau: { value: new THREE.Color(mau) }, uToi: { value: opt.toi ? new THREE.Color(opt.toi) : shadeColor(mau, pc) }, uMau2: { value: new THREE.Color(opt.mau2 || mau) },
     uNguong: { value: opt.nguong ?? pc.nguong }, uMem: { value: pc.mem }, uSang: { value: opt.sang ?? pc.sang }, uHinh: SHARED.hinh, uAnhSang: SHARED.anh_sang, uRung: { value: pc.rung },
     uMat: { value: opt.mat ? opt.mat.texture : null }, uTam: { value: new THREE.Vector3(...(opt.mat ? opt.mat.tam : [0, 0, 0])) }, uTamV: { value: new THREE.Vector3(...(opt.mat ? opt.mat.tam : [0, 0, 0])) }, uCam: { value: opt.mat ? opt.mat.cam : opt.cam || 0 }, uHH: { value: opt.mat ? opt.mat.hh : opt.hh || 1 }, uCao: { value: opt.cao || 1.6 } };
-  m.userData.u = u;
+  const bay = opt.wind || noWind(); u.uGio = bay.gio; u.uVung = bay.vung; m.userData.u = u;
   const hoa = { checkered: 1, swirl: 2, stripes: 3, hair: 4 }[opt.hoa] || 0;
   m.defines = { HOA: hoa, ...(opt.mat ? { CO_MAT: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = 'varying vec3 vNghi;\nuniform vec3 uTamV;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vNghi = position;')
+    s.vertexShader = 'varying vec3 vNghi;\nuniform vec3 uTamV;\n' + BAY + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vNghi = position; transformed += gioBay(position);')
       // mặt: bóng đổ theo khối trứng trơn như vẽ tay, chỉ giữ chút gợi ý của mũi và cằm
       .replace('#include <beginnormal_vertex>', opt.mat ? '#include <beginnormal_vertex>\n { vec3 dt = position - uTamV; objectNormal = normalize(mix(normal, normalize(dt * vec3(1., .55, .92)), .93)); }' : '#include <beginnormal_vertex>');
     s.fragmentShader = ('varying vec3 vNghi;\nuniform vec3 uMau, uToi, uMau2, uTam, uAnhSang; uniform float uNguong, uMem, uSang, uHinh, uRung, uCam, uHH, uCao; uniform sampler2D uMat;\n' + NHIEU + '\n' + s.fragmentShader)
@@ -106,13 +110,14 @@ export function marksMaterial(texture, meta, lift = 0.05) {
 }
 
 // viền mực: vỏ nở ra theo pháp tuyến trong không gian màn hình, bề dày tính bằng px ở khung 1080; đứng xa máy hơn 2,8 m thì mảnh dần
-export function outlineMaterial(pc, day = 1) {
+export function outlineMaterial(pc, day = 1, bay = noWind()) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide,
-    uniforms: { uMuc: { value: new THREE.Color(pc.muc) }, uDay: { value: pc.net * day }, uKhung: SHARED.khung, uTiLe: SHARED.ti_le, uHinh: SHARED.hinh, uRung: { value: pc.rung } },
+    uniforms: { uMuc: { value: new THREE.Color(pc.muc) }, uDay: { value: pc.net * day }, uKhung: SHARED.khung, uTiLe: SHARED.ti_le, uHinh: SHARED.hinh, uRung: { value: pc.rung }, uGio: bay.gio, uVung: bay.vung },
     vertexShader: `
       #include <common>
       #include <skinning_pars_vertex>
+      ${BAY}
       uniform float uDay, uHinh, uRung, uTiLe; uniform vec2 uKhung;
       ${NHIEU}
       void main(){
@@ -120,6 +125,7 @@ export function outlineMaterial(pc, day = 1) {
         #include <skinbase_vertex>
         #include <skinnormal_vertex>
         #include <begin_vertex>
+        transformed += gioBay(position);
         #include <skinning_vertex>
         vec4 mv = modelViewMatrix * vec4(transformed, 1.);
         vec3 n = normalize(normalMatrix * objectNormal);

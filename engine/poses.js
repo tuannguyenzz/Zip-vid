@@ -42,6 +42,7 @@ function mot_chan(p, sai, nhac, tru = 0.62) {
   if (p < tru) { const u = p / tru, z = lerp(sai, -sai, u), ng = u < 0.13 ? lerp(-19, 0, ease(u / 0.13)) : u > 0.60 ? 40 * Math.pow((u - 0.60) / 0.40, 1.5) : 0; return co_chan(z, 0, ng); }
   const u = (p - tru) / (1 - tru), z = lerp(-sai, sai, ease(u) * 0.7 + u * 0.3), ng = u < 0.55 ? lerp(40, -8, ease(u / 0.55)) : lerp(-8, -19, ease((u - 0.55) / 0.45)); return co_chan(z, nhac * sin(PI * Math.pow(u, 0.8)), ng);
 }
+export const footAt = co_chan; // tools/import-motion.js đặt bàn chân của clip cùng một cách
 // Bàn chân của kiểu đi `natural`: các hằng số khớp theo đường cong đùi, gối, bàn chân của người thật (CMU mocap, mocap.cs.cmu.edu, NSF EIA-0196217)
 const ruou = (u) => 54 * Math.pow((u - 0.509) / 0.491, 3.94);
 function chan_that(p, sai, tru = 0.62) {
@@ -97,9 +98,14 @@ export const GESTURES = {
   fall: (t, D) => { const k = t < 0.55 ? Math.pow(clamp(t / 0.55, 0, 1), 2) : 1 - 0.05 * exp(-7 * (t - 0.55)) * abs(sin((t - 0.55) * 16)); return [{ goc: { nga: -87, y: 0.055, z: 0 }, tayL: { ha: -25, dua: 5, gap: 18, nam: 0.1 }, tayR: { ha: -25, dua: 5, gap: 18, nam: 0.1 }, dau: { gap: -6 }, chanL: { x: 0.085 }, chanR: { x: 0.085 } }, k * (1 - smooth(t, D - 0.6, D) * 0)]; },
 };
 // clip chuyển động thật (assets/motions, tạo bằng tools/import-motion.js) dùng như một cử chỉ; dài hơn clip thì lặp lại
-export function addMotion(name, { fps, frames }) {
-  const n = frames.length - 1;
-  GESTURES[name] = (t, D, o = {}) => { const i = (max(0, t) * (o.speed ?? 1) + (o.from ?? 0)) * fps % n, a = Math.floor(i), p = blendPose(frames[a], frames[a + 1], i - a); return [{ ...p, tayL: { ...p.tayL, kt: 1, kh: 1 }, tayR: { ...p.tayR, kt: 1, kh: 1 } }, min(smooth(t, 0, 0.35), 1 - smooth(t, D - 0.4, D))]; };
+export const CLIPS = {}; // clip cả người (full): dùng làm dáng đi, dáng đứng
+export function clipPose(clip, phase, stretch = 1) { // tư thế cả người ở pha 0..1; stretch: sải chân so với clip gốc
+  const { frames } = CLIPS[clip], n = frames.length - 1, i = (((phase % 1) + 1) % 1) * n, a = Math.floor(i), p = blendPose(blendPose(standPose(), frames[a], 1), frames[a + 1], i - a), o = { ...standPose(), ...p }; o.goc = standPose().goc;
+  for (const s of ['tayL', 'tayR']) o[s] = { ...tay(), ...p[s], kt: 1, kh: 1 }; for (const s of ['chanL', 'chanR']) o[s] = { ...chan(), ...p[s], z: p[s].z * stretch }; return o;
+}
+export function addMotion(name, motion) {
+  const { fps, frames } = motion, n = frames.length - 1; if (motion.full) CLIPS[name] = motion;
+  GESTURES[name] = (t, D, o = {}) => { const i = (max(0, t) * (o.speed ?? 1) + (o.from ?? 0)) * fps % n, a = Math.floor(i), p = { ...blendPose(frames[a], frames[a + 1], i - a) }; if (o.upper) for (const x of ['hong', 'chanL', 'chanR']) delete p[x]; /* upper: chỉ lấy thân trên, chân vẫn đi */ return [{ ...p, tayL: { ...p.tayL, kt: 1, kh: 1 }, tayR: { ...p.tayR, kt: 1, kh: 1 } }, min(smooth(t, 0, 0.35), 1 - smooth(t, D - 0.4, D))]; };
   GESTURES[name].duration = n / fps;
 }
 // cộng chồng một cử chỉ vào tư thế nền

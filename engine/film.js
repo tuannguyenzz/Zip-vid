@@ -5,7 +5,8 @@ import { THREE } from '../vendor/moodreel/kit/three.js';
 import { Character } from './character.js';
 import { Performer } from './acting.js';
 import { buildSet } from './sets.js';
-import { GESTURES, addMotion, smooth, ease, lerp, clamp } from './poses.js';
+import { DepthOfField } from './depth.js';
+import { CLIPS, GESTURES, addMotion, smooth, ease, lerp, clamp } from './poses.js';
 import { buildTimeline } from './timeline.js';
 import { STYLES, SHARED } from './materials.js';
 import { drift } from './fluid.js';
@@ -23,8 +24,9 @@ async function nap() {
   const TG = buildTimeline(phim, dur); await document.fonts.load('800 40px "Baloo 2"', 'Đốt'); await document.fonts.load('700 40px "Noto Sans JP"', '検').catch(() => 0);
   // ---- nhân vật
   const NV = {}; for (const [ten, c] of Object.entries(phim.characters)) if (!c.voiceOnly) { NV[ten] = await Character.load(`/output/${slug}/models/${pc_ten}/${c.character}`, pc_ten); NV[ten].stepRate = (phim.fps ?? 24) % 24 ? 60 : 48; if (phim.faceStyle === 'comic') NV[ten].enableComicFace(); }
-  for (const a of new Set(phim.scenes.flatMap((c) => (c.events || []).map((v) => v.action)))) if (a && !['walk', 'run', 'turn'].includes(a) && !GESTURES[a]) addMotion(a, await J(`/assets/motions/${a}.json`)); // động tác không có trong poses.js là clip
-  const mem = phim.motionStyle === 'fluid', nhip = phim.poseRate ?? (mem ? phim.fps ?? 24 : 12); // số dáng nhân vật mỗi giây: 12 kiểu hoạt hình vẽ tay, 24 mượt
+  for (const a of new Set(phim.scenes.flatMap((c) => (c.events || []).map((v) => v.action)))) if (a && !['walk', 'run', 'turn'].includes(a) && !GESTURES[a]) addMotion(a, await J(`/assets/motions/${a}.json`));
+  for (const a of new Set([...(phim.motionStyle === 'rpg' ? ['idle', 'walk', 'jog'] : []), phim.gait?.clip, ...phim.scenes.flatMap((c) => (c.events || []).map((v) => v.gait?.clip))])) if (a && !CLIPS[a]) addMotion(a, await J(`/assets/motions/${a}.json`)); // dáng đứng, dáng đi cả người // động tác không có trong poses.js là clip
+  const rpg = phim.motionStyle === 'rpg', mem = rpg || phim.motionStyle === 'fluid', nhip = phim.poseRate ?? (mem ? phim.fps ?? 24 : 12); // số dáng nhân vật mỗi giây: 12 kiểu hoạt hình vẽ tay, 24 mượt
   const KHOI = {}; if (nen_pc === '3d') for (const c of TG.scenes) KHOI[c.scene.background] ||= buildSet(c.scene.background); // bối cảnh 3D đứng chung cảnh với nhân vật
   const NEN = {}; if (nen_pc !== '3d') for (const c of TG.scenes) for (const lop of ['back', 'wind', 'near', 'front']) { const k = `${c.scene.background}-${lop}`; if (!(k in NEN)) NEN[k] = await anh(`/assets/backgrounds/${nen_pc}/${k}.svg`).catch((e) => { if (lop === 'back') throw e; return null; }); }
   const VAT = {}; for (const c of phim.scenes) for (const v of c.props || []) VAT[v.image] ||= await anh(v.image.startsWith('/') ? v.image : `/assets/props/${v.image}.svg`);
@@ -33,6 +35,7 @@ async function nap() {
   const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, W / H, 0.05, 80), den = new THREE.DirectionalLight('#fff', Math.PI); den.castShadow = true; den.shadow.mapSize.set(2048, 2048); den.shadow.bias = -0.0006; den.shadow.normalBias = 0.014; Object.assign(den.shadow.camera, { left: -3.2, right: 3.2, top: 2.6, bottom: -2.2, near: 0.1, far: 14 }); s.add(den, den.target);
   const san = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16, color: '#2a1838' })); san.rotation.x = -Math.PI / 2; san.receiveShadow = true; s.add(san);
   for (const n in NV) { s.add(NV[n].root); NV[n].root.visible = false; } for (const k in KHOI) s.add(KHOI[k].group);
+  const net = nen_pc === '3d' ? new DepthOfField() : null, gan = new THREE.Scene(); if (net) Object.assign(den.shadow.camera, { left: -6, right: 6, top: 5, bottom: -4.5, far: 18 }); for (const k in KHOI) if (KHOI[k].near) gan.add(KHOI[k].near); // gan: tiền cảnh mờ, vẽ sau cùng
   let kt = [0, 0]; const co = (w, h) => { if (kt[0] === w && kt[1] === h) return; kt = [w, h]; r.setSize(w, h, false); SHARED.khung.value.set(w, h); SHARED.ti_le.value = h / 1080; }; co(W, H);
 
   // ---- chuẩn bị từng cảnh
@@ -40,7 +43,7 @@ async function nap() {
     const D = {}, viec = (c.scene.events || []).map((v) => { if (!v.actor || !phim.characters[v.actor]) throw new Error(`${c.id}: sự kiện thiếu nhân vật đúng tên: ${JSON.stringify(v)}`); if (v.action && !['walk', 'run', 'turn'].includes(v.action) && !GESTURES[v.action]) throw new Error(`${c.id}: không có động tác "${v.action}"`); return { ...v, t: c.resolve(v.at), duration: v.duration ?? (v.until != null ? c.resolve(v.until) - c.resolve(v.at) : DAI_MAC_DINH[v.action] ?? GESTURES[v.action]?.duration) }; });
     (c.scene.cast || []).forEach((d, i) => {
       const thoai = (c.scene.dialogue || []).filter((x) => x.actor === d.actor && x.text).map((x) => ({ ...c.lines[x.id], ...(khau[x.id] || {}), id: x.id }));
-      D[d.actor] = new Performer({ ten: d.actor, H: NV[d.actor].meta.height, Hc: NV[d.actor].meta.bodyHeight, vat: NV[d.actor].meta.isObject, x: d.x ?? 0, y: d.y ?? 0, z: d.z ?? 0, huong: d.facing ?? 0, gait: phim.gait, comic: phim.faceStyle === 'comic', fluid: mem, mat0: d.emotion || 'neutral', viec: viec.filter((v) => v.actor === d.actor).sort((a, b) => a.t - b.t), thoai, pha: i * 1.37 + ic * 0.7, ai: (n) => { if (!D[n]) throw new Error(`${c.id}: "${n}" không có mặt trong cảnh`); return D[n]; } });
+      D[d.actor] = new Performer({ ten: d.actor, H: NV[d.actor].meta.height, Hc: NV[d.actor].meta.bodyHeight, vat: NV[d.actor].meta.isObject, x: d.x ?? 0, y: d.y ?? 0, z: d.z ?? 0, huong: d.facing ?? 0, gait: phim.gait, comic: phim.faceStyle === 'comic', fluid: mem, rpg, mat0: d.emotion || 'neutral', viec: viec.filter((v) => v.actor === d.actor).sort((a, b) => a.t - b.t), thoai, pha: i * 1.37 + ic * 0.7, ai: (n) => { if (!D[n]) throw new Error(`${c.id}: "${n}" không có mặt trong cảnh`); return D[n]; } });
     });
     const may = (c.scene.shots || [{ at: 0, size: 'wide' }]).map((m) => ({ ...m, t: c.resolve(m.at) })).sort((a, b) => a.t - b.t);
     const chu = (c.scene.titles || []).map((x) => ({ ...x, t: c.resolve(x.at), duration: x.duration ?? (x.until != null ? c.resolve(x.until) - c.resolve(x.at) : 2.5) }));
@@ -51,7 +54,7 @@ async function nap() {
 
   // ---- máy quay: mỗi cỡ cảnh suy ra từ vị trí nhân vật, nên đổi chỗ đứng không phải chỉnh lại máy
   function khung_hinh(C, m, t) {
-    const ten = m.target ? [].concat(m.target) : Object.keys(C.D), P = ten.map((n) => { const [x, z] = C.D[n].positionAt(t); return { x, y: C.D[n].y, z, H: NV[n].meta.height, hh: NV[n].meta.headHeight, h: C.D[n].facingAt(t) }; }), gx = P.reduce((a, p) => a + p.x, 0) / (P.length || 1), gz = P.reduce((a, p) => a + p.z, 0) / (P.length || 1), gy = P.reduce((a, p) => a + p.y, 0) / (P.length || 1), Hm = Math.max(1.6, ...P.map((p) => p.H)), rong = P.length ? Math.max(...P.map((p) => p.x)) - Math.min(...P.map((p) => p.x)) : 0, f = 26, tg = Math.tan((f / 2) * Math.PI / 180), xa = (cao) => cao / (2 * tg);
+    const ten = m.target ? [].concat(m.target) : Object.keys(C.D), P = ten.map((n) => { const [x, z] = C.D[n].positionAt(t); return { x, y: C.D[n].y, z, H: NV[n].meta.height, hh: NV[n].meta.headHeight, h: C.D[n].facingAt(t) }; }), gx = P.reduce((a, p) => a + p.x, 0) / (P.length || 1), gz = P.reduce((a, p) => a + p.z, 0) / (P.length || 1), gy = P.reduce((a, p) => a + p.y, 0) / (P.length || 1), Hm = Math.max(1.6, ...P.map((p) => p.H)), rong = P.length ? Math.max(...P.map((p) => p.x)) - Math.min(...P.map((p) => p.x)) : 0, f = m.fov ?? 26, /* fov rộng: máy tiến lại gần, chiều sâu rõ hơn mà nhân vật vẫn cỡ cũ */ tg = Math.tan((f / 2) * Math.PI / 180), xa = (cao) => cao / (2 * tg);
     const goc = ((m.angle ?? 0) * Math.PI) / 180, cao_may = m.height ?? 0; let nh, d, p0 = P[0];
     if (m.size === 'close') { nh = V(p0.x, p0.y + p0.H - p0.hh * 0.50, p0.z); d = xa(p0.hh * 2.05); }
     else if (m.size === 'medium') { nh = V(gx, gy + Hm * 0.735, gz); d = Math.max(xa(Hm * 0.70), xa((rong + 1.0) * H / W)); }
@@ -68,7 +71,7 @@ async function nap() {
     if (m.orbit) { const q = (m.orbit * Math.PI / 180) * (troi - 0.5), v = a.mat.clone().sub(a.nhin).applyAxisAngle(V(0, 1, 0), q); a.mat.copy(a.nhin).add(v); }
     if (m.blend && truoc) { const b = khung_hinh(C, truoc, truoc.follow ? t : truoc.t), k = smooth(t, m.t, m.t + m.blend); a.mat.lerpVectors(b.mat, a.mat, k); a.nhin.lerpVectors(b.nhin, a.nhin, k); a.f = lerp(b.f, a.f, k); }
     if (m.shake && t - m.t < 0.5) { const k = (1 - (t - m.t) / 0.5) * m.shake; a.nhin.x += Math.sin(t * 83) * k; a.nhin.y += Math.cos(t * 97) * k; }
-    if (mem) { const d = a.mat.distanceTo(a.nhin), k = (m.handheld ?? 1) * d * 0.004; a.mat.x += drift(t * 0.45, 71) * k * 1.6; a.mat.y += drift(t * 0.38, 72) * k; a.nhin.x += drift(t * 0.6, 73) * k; a.nhin.y += drift(t * 0.7, 74) * k; } return a; // tay người cầm máy
+    if (mem) { const d = a.mat.distanceTo(a.nhin), k = (m.handheld ?? 1) * d * 0.004; a.mat.x += drift(t * 0.45, 71) * k * 1.6; a.mat.y += drift(t * 0.38, 72) * k; a.nhin.x += drift(t * 0.6, 73) * k; a.nhin.y += drift(t * 0.7, 74) * k; } return { ...a, index: i, shot: m, start: khung_hinh(C, m, m.t).mat }; // tay người cầm máy
   }
 
   // ---- thiêu thân lượn quanh đèn: tâm (cx, cy), bán kính R, `so` con
@@ -103,12 +106,12 @@ async function nap() {
   window.render = (t) => {
     t = clamp(t, 0, TG.duration - 1e-4); const C = CANH.find((c) => t < c.start + c.duration) || CANH.at(-1), u = t - C.start, h = Math.floor(u * nhip + 1e-4) / nhip; SHARED.hinh.value = Math.floor(u * 12 + 1e-4); // máy quay luôn mượt, nét viền rung 12 lần/giây
     if (cu !== C) { cu = C; SHARED.anh_sang.value.set(C.scene.lightColor || '#ffffff'); for (const v of C.vat) v.m.material.color.set(v.glow ? '#ffffff' : C.scene.lightColor || '#ffffff'); for (const n in NV) NV[n].root.visible = !!C.D[n]; for (const k in KHOI) KHOI[k].group.visible = k === C.scene.background; CANH.forEach((c) => c.vat.forEach((v) => (v.m.visible = false))); for (const n in C.D) { const d = C.D[n]; d.f = (x) => d.poseAt(x); } }
-    const m = may_quay(C, u);
-    for (const n in C.D) { const [x, z] = C.D[n].positionAt(h); C.D[n].huong_may = Math.atan2(m.mat.x - x, m.mat.z - z) * 180 / Math.PI; NV[n].update(h, C.D[n].f, 0); NV[n].face.draw(C.D[n].faceAt(h)); }
+    const m = may_quay(C, u), gio_canh = C.scene.wind ?? 0;
+    for (const n in C.D) { const [x, z] = C.D[n].positionAt(h); C.D[n].huong_may = Math.atan2(m.mat.x - x, m.mat.z - z) * 180 / Math.PI; NV[n].update(h, C.D[n].f, 0); NV[n].blow(t, gio_canh); NV[n].face.draw(C.D[n].faceAt(h)); }
     cam.position.copy(m.mat); cam.fov = m.f; cam.updateProjectionMatrix(); cam.lookAt(m.nhin); cam.updateMatrixWorld();
     den.target.position.set(m.nhin.x, 0.7, m.nhin.z); den.position.set(m.nhin.x - 2.3, 4.6, m.nhin.z + 3.6);
     for (const v of C.vat) { v.m.visible = u >= v.t && u < v.until; if (!v.m.visible) continue; const k = nay_((u - v.t) / 0.3); if (v.heldBy) { const nv = NV[v.heldBy], b = nv.f.bones[(v.side === 'left' ? 'l' : 'r') + '_hand'], p = V(0, 0, 0).applyMatrix4(b.matrixWorld); v.m.position.set(p.x + (v.x ?? 0), p.y + (v.y ?? 0), p.z + (v.z ?? 0.06)); } else v.m.position.set(v.x ?? 0, (v.y ?? 0) + v.cao / 2, v.z ?? 0); if (v.rotate) v.m.rotation.set(...v.rotate.map((a) => (a * Math.PI) / 180)); else v.m.quaternion.copy(cam.quaternion); /* rotate [x, y, z] độ: đứng yên trong cảnh (tường, sàn); không có thì luôn quay mặt về máy */ if (v.tilt) v.m.rotateZ((v.tilt * Math.PI) / 180); v.m.scale.setScalar(Math.max(0.01, k)); }
-    const khoi = KHOI[C.scene.background]; if (khoi) khoi.update(t, C.scene.wind ?? 0, cam);
+    const khoi = KHOI[C.scene.background]; if (khoi) khoi.update(t, gio_canh, cam, m.mat.distanceTo(m.nhin));
     // nền: khớp mặt đất và tỷ lệ với cảnh 3D, trôi chậm hơn
     const p0 = V(m.nhin.x, 0, m.nhin.z - 0.9).project(cam), p1 = V(m.nhin.x, 1, m.nhin.z - 0.9).project(cam), yd = (1 - p0.y) / 2 * H, ppm = Math.abs(p1.y - p0.y) / 2 * H, huong = Math.atan2(m.nhin.x - m.mat.x, m.mat.z - m.nhin.z);
     const tyle = Math.max(1.02, Math.pow(ppm / PPM, 0.72)), gio = C.scene.wind ?? 0, ve = (k, them) => { const i = NEN[`${C.scene.background}-${k}`]; if (!i) return; const q = tyle * them, w = W * q, hh = H * q; let x = W / 2 - w / 2 - m.nhin.x * PPM * q * 0.55 - huong * W * 0.55 - (k === 'front' ? gio * u * 22 : 0), y = clamp(yd - DAT * q, H - hh, 0); const du = (w - W); x = ((x % w) - w) % w; for (let a = x; a < W; a += w) { const lat = Math.round((a - x) / w) % 2 !== Math.abs(Math.round((W / 2 - w / 2 - m.nhin.x * PPM * q * 0.55 - huong * W * 0.55 - (k === 'front' ? gio * u * 22 : 0) - x) / w)) % 2; g.save();
@@ -116,7 +119,12 @@ async function nap() {
       if (lat) { g.translate(a + w, y); g.scale(-1, 1); g.drawImage(i, 0, 0, w, hh); } else g.drawImage(i, a, y, w, hh); g.restore(); } };
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; ve('back', 1); ve('wind', 1); ve('near', 1);
     const q0 = tyle, bx = W / 2 - (W * q0) / 2 - m.nhin.x * PPM * q0 * 0.55 - huong * W * 0.55, by = clamp(yd - DAT * q0, H - H * q0, 0), den_ban = khoi?.lamp?.clone().project(cam); (C.scene.moths || []).forEach(([x, y, k = 6], i) => khoi ? den_ban && thieu_than((den_ban.x + 1) / 2 * W, (1 - den_ban.y) / 2 * H, ppm * 0.3, k, t, i * 17 + 3, ppm / PPM) : thieu_than(bx + x * q0, by + y * q0, 95 * q0, k, t, i * 17 + 3, q0));
-    r.render(s, cam); g.drawImage(r.domElement, 0, 0, W, H); for (const v of C.vat) if (v.moths && v.m.visible) { const p = v.m.position.clone().addScaledVector(V(1, 0, 0).applyQuaternion(v.m.quaternion), v.mothsAt ?? 0.6).project(cam); thieu_than((p.x + 1) / 2 * W, (1 - p.y) / 2 * H, ppm * 0.2, v.moths, t, 91, ppm / PPM); }
+    r.render(s, cam); if (khoi) net.render(r, ...kt); g.drawImage(r.domElement, 0, 0, W, H); for (const v of C.vat) if (v.moths && v.m.visible) { const p = v.m.position.clone().addScaledVector(V(1, 0, 0).applyQuaternion(v.m.quaternion), v.mothsAt ?? 0.6).project(cam); thieu_than((p.x + 1) / 2 * W, (1 - p.y) / 2 * H, ppm * 0.2, v.moths, t, 91, ppm / PPM); }
+    if (khoi?.near && m.shot.near !== false) { // tiền cảnh bám góc khung; máy đi đâu nó trôi ngược lại, nhanh hơn hậu cảnh
+      const n = khoi.near, lui = m.mat.clone().sub(m.start).applyQuaternion(cam.quaternion.clone().invert()), k = Math.tan((m.f * Math.PI) / 360) / Math.tan((13 * Math.PI) / 180), lech = (x) => -0.12 * Math.tanh(x * 2.2);
+      n.position.copy(cam.position).add(V(lech(lui.x), lech(lui.y) * 0.4, 0).applyQuaternion(cam.quaternion)); n.quaternion.copy(cam.quaternion); n.scale.set(k * (m.index % 2 ? -1 : 1), k, 1); r.render(gan, cam);
+      g.save(); g.filter = `blur(${(7 * H) / 1080}px)`; g.drawImage(r.domElement, 0, 0, W, H); g.restore();
+    }
     if (tyle < 1.25) ve('front', 1.06);
     chu_canh(C, u); phu_de(C, u);
     const mo = C.scene.fadeIn ? 1 - smooth(u, 0, 0.5) : 0, tat = C.scene.fadeOut ? smooth(u, C.duration - 0.5, C.duration) : 0, toi = Math.max(mo, tat); if (toi > 0) { g.fillStyle = `rgba(12,6,16,${toi})`; g.fillRect(0, 0, W, H); }
