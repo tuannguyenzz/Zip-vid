@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 262 445" width="262" height="445"><style>.st{fill:none;stroke:#2a2228;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.st1{stroke:#2a2228;stroke-width:5;stroke-linejoin:round}</style>
+<ellipse cx="131" cy="412" rx="76" ry="8" fill="#000" opacity=".16"/>
+<g class="chan"><path d="M104 356v44h-18M158 356v44h18" class="st" stroke-width="11"/></g>
+<g class="tayT"><path d="M66 232Q34 248 38 288" class="st"/><circle cx="38" cy="290" r="10" fill="#83c455" class="st1"/></g>
+<g class="tayP"><path d="M196 232Q228 244 226 212" class="st"/><circle cx="226" cy="210" r="10" fill="#83c455" class="st1"/></g>
+<g class="than"><path d="M64 66V350Q64 368 131 368T198 350V66Z" fill="#83c455" class="st1"/>
+<path d="M168 70V360Q196 356 196 348V66Z" fill="#5f9f3f"/><path d="M80 84V338" stroke="#b9e57f" stroke-width="13" stroke-linecap="round"/>
+<path d="M58 106Q131 128 204 106V90Q131 112 58 90Z" fill="#5a963b" class="st1"/><path d="M58 340Q131 362 204 340V324Q131 346 58 324Z" fill="#5a963b" class="st1"/>
+<ellipse cx="131" cy="66" rx="67" ry="19" fill="#dff0b0" class="st1"/><ellipse cx="131" cy="67" rx="45" ry="11" fill="#8fb768"/></g>
+<g class="mat"><circle cx="104" cy="154" r="19" fill="#fff" class="st1"/><circle cx="158" cy="154" r="19" fill="#fff" class="st1"/><circle cx="108" cy="156" r="9" fill="#2a2228"/><circle cx="162" cy="156" r="9" fill="#2a2228"/><circle cx="111" cy="152" r="3" fill="#fff"/><circle cx="165" cy="152" r="3" fill="#fff"/></g><g class="mieng"><path d="M104 190h54q-4 36 -27 36t-27 -36z" fill="#7c1f2b" class="st1"/><path d="M116 214q15 -12 30 0q-15 18 -30 0z" fill="#ee7a7d"/></g><circle cx="80" cy="190" r="10" fill="#f59a8b" opacity=".85"/><circle cx="182" cy="190" r="10" fill="#f59a8b" opacity=".85"/><g class="phu"><path d="M100 132L122 140M162 132L140 140" class="st"/></g>
+<g class="bien"><path d="M84 226L62 250M178 226L200 250" class="st" stroke-width="4"/><rect x="34" y="244" width="194" height="72" rx="12" fill="#ffc78a" class="st1"/>
+<text x="131" y="274" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="25" fill="#2a2228">Dự án</text><text x="131" y="303" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="#b3202c">1 man-month</text></g></svg>

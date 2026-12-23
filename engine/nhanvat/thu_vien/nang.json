@@ -1,0 +1,76 @@
+{
+ "ten": "nang",
+ "mo_ta": "Con gái phú ông: áo tứ thân hồng, váy đen, thắt lưng lụa, khăn vấn, tóc đuôi gà",
+ "nu": true,
+ "cao": 1.56,
+ "dau": 5.0,
+ "ngang": 0.84,
+ "vai": 0.92,
+ "nguc": 0.9,
+ "tay_to": 0.88,
+ "chan_to": 0.92,
+ "co": 0.72,
+ "dau_rong": 0.76,
+ "mui": 0.55,
+ "toc": {
+  "kieu": "duoi_ga",
+  "tran": 0.735,
+  "mai": 0,
+  "dai_mai": 0.05,
+  "mai_ben": 0.8,
+  "dai_duoi": 1.25,
+  "re_ngoi": true
+ },
+ "ao": {
+  "tay": 0.84,
+  "tay_loe": 0.1,
+  "xan": true,
+  "dai": 0.72,
+  "loe": 0.06,
+  "day": 0.012,
+  "co": "tron",
+  "nep": false,
+  "tui": 0,
+  "va": [],
+  "vien": true
+ },
+ "quan": {
+  "dai": 0.92,
+  "rong": 0.022,
+  "xan": false
+ },
+ "giay": "giay",
+ "phu_kien": [
+  "khan_van",
+  "tu_than",
+  "that_lung"
+ ],
+ "mau": {
+  "da": "#fbd6ba",
+  "toc": "#231a1e",
+  "ao": "#e8638f",
+  "ao_vien": "#fff0e2",
+  "quan": "#33262f",
+  "giay": "#8a4f28",
+  "khan_dau": "#5a1f3d",
+  "khan_dau2": "#8a3a60",
+  "vien": "#fff0e2",
+  "cuc": "#c81f43",
+  "mat": "#4a2a20",
+  "mat_sang": "#8a5636",
+  "yem": "#d6283c",
+  "vay": "#33262f",
+  "lung": "#f4c542"
+ },
+ "mat_khuon": {
+  "kieu": "v_line",
+  "cam_rong": 0.8,
+  "ham": 0.93,
+  "cam_dai": 0.88
+ },
+ "mat_kieu": "hanh_nhan",
+ "may_kieu": "manh",
+ "moi": 0.6,
+ "may_day": 0.9,
+ "mat_to": 1.52
+}

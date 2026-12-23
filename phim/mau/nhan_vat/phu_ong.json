@@ -1,0 +1,112 @@
+{
+ "ten": "phu_ong",
+ "mo_ta": "Địa chủ làng: bụng to, khăn xếp, áo gấm lam hoa đồng tiền, đai đỏ chéo",
+ "cao": 1.58,
+ "dau": 4.7,
+ "ngang": 1.22,
+ "bung": 1.0,
+ "co": 1.2,
+ "tay_to": 1.12,
+ "chan_to": 1.05,
+ "dau_rong": 0.8,
+ "mui": 1.4,
+ "toc": {
+  "kieu": "hoi",
+  "tran": 0.8
+ },
+ "ao": {
+  "tay": 0.9,
+  "tay_loe": 0.12,
+  "xan": true,
+  "dai": 0.52,
+  "loe": 0.05,
+  "day": 0.016,
+  "co": "dung",
+  "nep": false,
+  "tui": 0,
+  "vien": true,
+  "va": [],
+  "tron": [
+   [
+    0.055,
+    0.655,
+    1,
+    0.024,
+    "hoa"
+   ],
+   [
+    -0.085,
+    0.6,
+    1,
+    0.026,
+    "hoa"
+   ],
+   [
+    0.07,
+    0.5,
+    1,
+    0.026,
+    "hoa"
+   ],
+   [
+    -0.045,
+    0.44,
+    1,
+    0.026,
+    "hoa"
+   ],
+   [
+    0.075,
+    0.36,
+    1,
+    0.024,
+    "hoa"
+   ],
+   [
+    0.045,
+    0.65,
+    -1,
+    0.026,
+    "hoa"
+   ],
+   [
+    -0.05,
+    0.55,
+    -1,
+    0.028,
+    "hoa"
+   ],
+   [
+    0.05,
+    0.44,
+    -1,
+    0.026,
+    "hoa"
+   ]
+  ]
+ },
+ "quan": {
+  "dai": 0.93,
+  "rong": 0.016,
+  "xan": false
+ },
+ "giay": "giay",
+ "phu_kien": [
+  "khan_xep",
+  "ria",
+  "dai_cheo"
+ ],
+ "mau": {
+  "da": "#f4bd96",
+  "toc": "#2a1d20",
+  "ao": "#2f5da6",
+  "ao_vien": "#f2b632",
+  "quan": "#fbf6ea",
+  "giay": "#6b3f22",
+  "de_giay": "#2c1c14"
+ },
+ "may_day": 1.25,
+ "mat_khuon": "phuc_hau",
+ "mui_rong": 1.35,
+ "mat_kieu": "dai"
+}

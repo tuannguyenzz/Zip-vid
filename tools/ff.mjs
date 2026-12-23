@@ -1,0 +1,3 @@
+// Tìm FFmpeg: biến FFMPEG, trong PATH, hoặc bản cài bằng winget.
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+export const ffmpeg = () => { const b = process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Microsoft/WinGet/Packages'); let f = process.env.FFMPEG; if (!f && spawnSync('ffmpeg', ['-version']).status === 0) f = 'ffmpeg'; if (!f && b && fs.existsSync(b)) for (const d of fs.readdirSync(b)) if (/FFmpeg/i.test(d)) for (const e of fs.readdirSync(path.join(b, d))) { const x = path.join(b, d, e, 'bin/ffmpeg.exe'); if (fs.existsSync(x)) f = x; } if (!f) throw new Error('Không thấy FFmpeg. Cài bằng: winget install Gyan.FFmpeg'); return f; };

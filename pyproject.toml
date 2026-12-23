@@ -1,0 +1,9 @@
+[project]
+name = "lam-phim"
+version = "0.1.0"
+description = "Pipeline phim hoạt hình: kịch bản -> nhân vật 3D -> phim có lồng tiếng"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "scipy>=1.13", "pillow>=10.0", "requests>=2.32"]
+
+[tool.uv]
+package = false

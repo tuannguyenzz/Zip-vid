@@ -1,0 +1,21 @@
+{
+ "loai": "do_vat",
+ "ten": "dot_tre",
+ "mo_ta": "Đốt tre tinh nghịch, tên ghi trên thân",
+ "hinh": "dot_tre",
+ "cao": 0.82,
+ "chu_than": "Khách EU",
+ "mat_to": 1.75,
+ "mat_kieu": "tron",
+ "mau": {
+  "da": "#8fcf5c",
+  "vien": "#5f9f3f",
+  "ruot": "#e8f2b8",
+  "la": "#4f9a3c",
+  "chi": "#3b5a2a",
+  "gang": "#fffdf4",
+  "giay": "#e0503c",
+  "toc": "#33502a"
+ },
+ "ngang": 1.32
+}

@@ -1,0 +1,11 @@
+{
+  "name": "lam-phim",
+  "private": true,
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  },
+  "type": "module"
+}
