@@ -49,7 +49,7 @@ export function walk(p, k = {}) {
   const o = standPose(), c = 2 * PI, sai = k.stride ?? WALK.sai, vui = k.bounce ?? 0.5, met = k.tired ?? 0, A = (k.armSwing ?? 24) * (1 - met * 0.6);
   const L = mot_chan(p, sai, 0.030 + 0.012 * vui), R = mot_chan(p + 0.5, sai, 0.030 + 0.012 * vui);
   const bx = k.stepWidth ?? 0.040; o.chanL = chan({ ...L, x: bx, xoe: 6 }); o.chanR = chan({ ...R, x: bx, xoe: 6 });
-  o.hong.len = -0.0165 - 0.0095 * cos(2 * c * (p - 0.095)) - met * 0.008; o.hong.sang = 0.0125 * sin(c * (p - 0.02)); o.hong.xoay = -7.5 * cos(c * p); o.hong.nghieng = -3.2 * sin(c * (p + 0.02)); o.hong.gap = 2;
+  o.hong.len = -0.0165 - 0.0095 * cos(2 * c * (p - 0.095)) - met * 0.008; if (k.straight) { const thap = 0.047 + Math.sqrt(0.1917 - (0.8 * sai) ** 2) - 0.481, cao = 0.002; o.hong.len = lerp(o.hong.len, (thap + cao) / 2 - ((cao - thap) / 2) * cos(2 * c * (p - 0.06)), k.straight); } /* straight 0..1: hông lên cao vừa đủ để chân trụ gần thẳng; đùi + cẳng = 0.439 chiều cao */ o.hong.sang = 0.0125 * sin(c * (p - 0.02)); o.hong.xoay = -7.5 * cos(c * p); o.hong.nghieng = -3.2 * sin(c * (p + 0.02)); o.hong.gap = 2;
   o.lung.gap = 2.5 + met * 15 + (k.lean ?? 0); o.lung.xoay = 15.5 * cos(c * (p - 0.015)); o.lung.nghieng = 3.6 * sin(c * (p + 0.02));
   o.dau.xoay = -7 * cos(c * (p - 0.03)); o.dau.gap = -1.5 + met * 10 + 1.8 * cos(2 * c * (p - 0.17)); o.dau.nghieng = -1.2 * sin(c * p) + vui * 1.6 * sin(c * (p - 0.06));
   const tr = -A * cos(c * (p - 0.035)), ph = -tr, kh = (x, q) => 17 + 15 * max(0, x / A) + 7 * sin(c * (p - 0.18) + q);
@@ -57,9 +57,9 @@ export function walk(p, k = {}) {
   return o;
 }
 export function run(p, k = {}) {
-  const o = standPose(), c = 2 * PI, sai = k.stride ?? 0.215, tru = 0.40, f = (q) => { q = ((q % 1) + 1) % 1; if (q < tru) { const u = q / tru; return co_chan(lerp(sai * 0.85, -sai * 1.1, u), 0, u < 0.2 ? lerp(-8, 0, u / 0.2) : u > 0.5 ? 48 * Math.pow((u - 0.5) / 0.5, 1.4) : 0); } const u = (q - tru) / (1 - tru); return co_chan(lerp(-sai * 1.1, sai * 0.85, ease(u)), 0.135 * sin(PI * Math.pow(u, 0.72)), lerp(62, -8, ease(u))); };
+  const o = standPose(), c = 2 * PI, sai = k.stride ?? 0.215, tru = 0.40, f = (q) => { q = ((q % 1) + 1) % 1; if (q < tru) { const u = q / tru; return co_chan(lerp(sai * 0.85, -sai * 1.1, u), 0, u < 0.2 ? lerp(-8, 0, u / 0.2) : u > 0.5 ? 48 * Math.pow((u - 0.5) / 0.5, 1.4) : 0); } const u = (q - tru) / (1 - tru); return co_chan(lerp(-sai * 1.1, sai * 0.85, ease(u)), (k.lift ?? 0.135) * sin(PI * Math.pow(u, 0.72)), lerp(62, -8, ease(u))); };
   o.chanL = chan({ ...f(p), x: 0.034, xoe: 4 }); o.chanR = chan({ ...f(p + 0.5), x: 0.034, xoe: 4 });
-  o.hong.len = -0.020 - 0.022 * cos(2 * c * (p - 0.17)); o.hong.xoay = -11 * cos(c * p); o.hong.gap = 6; o.lung.gap = 13; o.lung.xoay = 23 * cos(c * p); o.dau.gap = -11; o.dau.xoay = -11 * cos(c * p);
+  o.hong.len = -0.020 - 0.022 * cos(2 * c * (p - 0.17)) + 0.016 * (k.straight ?? 0); o.hong.xoay = -11 * cos(c * p); o.hong.gap = 6; o.lung.gap = 13; o.lung.xoay = 23 * cos(c * p); o.dau.gap = -11; o.dau.xoay = -11 * cos(c * p);
   const A = 46, a = -A * cos(c * (p - 0.02)); o.tayL = tay({ ha: 26, dua: a + 6, gap: 84 + a * 0.35, nam: 0.75 }); o.tayR = tay({ ha: 26, dua: -a + 6, gap: 84 - a * 0.35, nam: 0.75 }); return o;
 }
 export const runDistance = (sai = 0.215) => (sai * 1.95) / 0.40;
@@ -85,6 +85,7 @@ export const GESTURES = {
   sit: (t, D, o = {}) => [{ hong: { len: -(0.525 - (o.seatHeight ?? 0.30) - 0.045), truoc: -0.10 }, lung: { gap: 5 }, chanL: { z: 0.115 }, chanR: { z: 0.115 }, tayL: { kt: 1, toi: [0.075, (o.seatHeight ?? 0.30) + 0.085, 0.085], khuyu: [0.25, 0.42, -0.08], nam: 0.15, kh: 1, ngon: [0, -0.25, 1], long: [0, -1, -0.2] }, tayR: { kt: 1, toi: [-0.075, (o.seatHeight ?? 0.30) + 0.085, 0.085], khuyu: [0.25, 0.42, -0.08], nam: 0.15, kh: 1, ngon: [0, -0.25, 1], long: [0, -1, -0.2] } }, giua(t, D, 0.7, 0.7)],
   hush: (t, D) => [{ tayR: { kt: 1, dau: 1, toi: [-0.04, 0.06, 0.64], khuyu: [0.26, 0.60, 0.10], nam: [0, 1, 1, 1], cai: 0.8, kh: 1, ngon: [0.18, 1, -0.10], long: [1, -0.1, -0.25] }, lung: { gap: 5 }, dau: { gap: 3 } }, giua(t, D, 0.3)], // ngón trỏ trước miệng: suỵt
   write: (t, D) => [{ tayL: { kt: 1, toi: [0.045, 0.655, 0.190], khuyu: [0.25, 0.55, 0.02], nam: 0.35, cai: 0.4, kh: 1, ngon: [-0.75, 0.35, 0.50], long: [0, 0.6, -0.8] }, tayR: { kt: 1, toi: [-0.055 + 0.014 * sin(t * 17), 0.690 + 0.006 * sin(t * 5), 0.205], khuyu: [0.27, 0.56, 0.02], nam: 0.75, cai: 0.6, kh: 1, ngon: [0.70, 0.25, 0.55], long: [0.2, -0.75, -0.6] }, dau: { gap: 13 }, lung: { gap: 5 } }, giua(t, D, 0.4)], // hí hoáy ghi sổ
+  cower: (t, D) => { const r = sin(t * 26), [ngoi] = GESTURES.sit(t, D, { seatHeight: 0.10 }), [khoc] = GESTURES.cry(t, D); return [{ ...ngoi, tayL: khoc.tayL, tayR: khoc.tayR, lung: { gap: 14, xoay: 1.2 * r }, dau: { gap: 10 + r } }, giua(t, D, 0.25)]; }, // ngồi thụp, ôm mặt, run
   search: (t, D) => [{ hong: { len: -0.050, gap: 10, truoc: -0.05 }, lung: { gap: 46, xoay: 13 * sin(t * 1.5) }, dau: { gap: -4, xoay: 20 * sin(t * 1.5 - 0.4) }, tayL: { ha: 18, dua: 44, gap: 14, nam: 0.2 }, tayR: { ha: 18, dua: 52 + 6 * sin(t * 3), gap: 10, nam: 0.2 } }, giua(t, D, 0.6, 0.6)], // còng lưng tìm dưới đất
   fall: (t, D) => { const k = t < 0.55 ? Math.pow(clamp(t / 0.55, 0, 1), 2) : 1 - 0.05 * exp(-7 * (t - 0.55)) * abs(sin((t - 0.55) * 16)); return [{ goc: { nga: -87, y: 0.055, z: 0 }, tayL: { ha: -25, dua: 5, gap: 18, nam: 0.1 }, tayR: { ha: -25, dua: 5, gap: 18, nam: 0.1 }, dau: { gap: -6 }, chanL: { x: 0.085 }, chanR: { x: 0.085 } }, k * (1 - smooth(t, D - 0.6, D) * 0)]; },
 };

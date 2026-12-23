@@ -4,16 +4,17 @@
   "style": "scifi",
   "backgroundStyle": "toon",
   "allowExternalTts": true,
+  "gait": { "straight": 1, "lift": 0.07 },
   "characters": {
-    "trinh": { "character": "amateur-detective", "voice": { "base": "deepMan", "pitch": -2.5, "tempo": 1.08 }, "subtitleColor": "#ffd84d" },
-    "writer": { "character": "timid-writer", "voice": { "base": "youngMan", "pitch": 1.5, "tempo": 1.08 }, "subtitleColor": "#9fe3ff" },
+    "trinh": { "character": "amateur-detective", "voice": { "base": "deepMan", "pitch": -2.5, "tempo": 0.96 }, "subtitleColor": "#ffd84d" },
+    "writer": { "character": "timid-writer", "voice": { "base": "youngMan", "pitch": 1.5, "tempo": 0.96 }, "subtitleColor": "#9fe3ff" },
     "lady": { "character": "modern-lady", "voice": "youngWoman", "subtitleColor": "#ffb0d0" },
     "mourner": { "character": "grieving-woman", "voice": "narratorWoman", "subtitleColor": "#d9c2ff" },
     "suspect": { "character": "brown-shirt-man", "voice": "youngMan", "subtitleColor": "#e8c39a" },
     "eldest": { "character": "landlord-son", "voice": { "base": "youngMan", "pitch": -1, "tempo": 1 }, "subtitleColor": "#b9f2a1" },
     "thin": { "character": "house-servant", "voice": { "base": "youngMan", "pitch": 4, "tempo": 1.1 }, "subtitleColor": "#ffffff" },
     "stout": { "character": "stout-servant", "voice": { "base": "youngMan", "pitch": -4, "tempo": 1 }, "subtitleColor": "#ffffff" },
-    "narrator": { "voiceOnly": true, "voice": { "base": "youngMan", "pitch": 1, "tempo": 1.06 }, "subtitleColor": "#ffffff" },
+    "narrator": { "voiceOnly": true, "voice": { "base": "youngMan", "pitch": 1, "tempo": 0.94 }, "subtitleColor": "#ffffff" },
     "official": { "voiceOnly": true, "voice": "oldMan", "subtitleColor": "#ff9c8f" },
     "guard": { "voiceOnly": true, "voice": { "base": "oldMan", "pitch": -4, "tempo": 1.05 }, "subtitleColor": "#ffc27a" },
     "dog": { "voiceOnly": true, "voice": { "base": "oldMan", "pitch": -6, "tempo": 1.35 }, "subtitleColor": "#d8d8d8" }
@@ -28,8 +29,8 @@
     { "name": "happy-happy-game-show", "from": "s12:s12_12", "until": "s13", "volume": 0.16 },
     { "name": "sneaky-snitch", "from": "s14", "until": "s15:s15_03.end", "volume": 0.16, "startOffset": 20 },
     { "name": "fluffing-a-duck", "from": "s15:s15_05", "volume": 0.18 },
-    { "name": "night-ambience", "from": "s03", "until": "s06", "volume": 0.07, "layer": true },
-    { "name": "night-ambience", "from": "s06", "volume": 0.2, "layer": true, "startOffset": 7 }
+    { "name": "night-ambience", "from": "s03", "until": "s06", "volume": 0.04, "layer": true },
+    { "name": "night-ambience", "from": "s06", "volume": 0.09, "layer": true, "startOffset": 7 }
   ],
   "scenes": [
     {
@@ -66,16 +67,18 @@
       ],
       "shots": [
         { "at": 0, "size": "wide", "x": 0.3, "width": 5.6, "pushIn": 0.1 },
-        { "at": "s01_02-0.1", "size": "medium", "target": "writer", "angle": 8, "pushIn": 0.07 },
+        { "at": "s01_02-0.1", "size": "medium", "target": "writer", "angle": 8, "pushIn": 0.07, "offsetX": 0.5 },
         { "at": "s01_04-0.1", "size": "close", "target": "writer", "angle": -8 },
         { "at": "s01_05-0.1", "size": "medium", "target": "writer", "angle": -10 },
         { "at": "s01_06-0.1", "size": "wide", "x": 0, "width": 5, "pushIn": 0.08 }
       ],
       "titles": [
+        { "at": "s01_02+0.2", "until": "s01_03+1.6", "kind": "card", "name": "Tôi, nhà văn", "stats": [["Nghề", "viết truyện", 75], ["Gan dạ", "2%", 2]], "color": "#9fe3ff", "side": "right" },
         { "at": "s01_06.end+0.4", "until": "end", "text": "Cái lò gạch bí mật", "fontSize": 150, "y": 175, "subtext": "Phỏng theo truyện ngắn cùng tên, 1936" }
       ],
       "sounds": [
-        { "at": "s01_06.end+0.4", "name": "gong", "volume": 0.5 }
+        { "at": "s01_06.end+0.4", "name": "gong", "volume": 0.5 },
+        { "at": "s01_02+0.2", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -141,7 +144,8 @@
       ],
       "shots": [
         { "at": 0, "size": "wide", "x": -0.6, "width": 6, "pushIn": 0.06 },
-        { "at": "s02_02-0.1", "size": "medium", "target": "trinh", "angle": 34, "pushIn": 0.05 },
+        { "at": "s02_01+1.6", "size": "medium", "target": "trinh", "follow": true, "angle": 19, "offsetX": -0.5 },
+        { "at": "s02_02+2.2", "size": "medium", "target": "trinh", "angle": 34, "pushIn": 0.05 },
         { "at": "s02_03-0.4", "size": "two", "target": ["trinh", "writer"] },
         { "at": "s02_04-0.1", "size": "close", "target": "trinh", "angle": 38 },
         { "at": "s02_05-0.1", "size": "medium", "target": "writer", "angle": -38 },
@@ -156,13 +160,15 @@
         { "at": "s02_14-0.1", "size": "medium", "target": "writer", "angle": 6, "offsetX": 0.5, "pushIn": 0.05 }
       ],
       "titles": [
+        { "at": "s02_01+1.8", "until": "s02_02+2.1", "kind": "card", "name": "Trinh, bạn tôi", "stats": [["Nhìn gái", "0", 3], ["Nói tục", "0", 3], ["Làm thơ mới", "0", 3]], "color": "#ffcf3f", "side": "left" },
         { "at": "s02_13+0.5", "until": "end-0.1", "kind": "card", "name": "TRINH, nhà trinh thám", "stats": [["Mặt hầm hầm", "100%", 100], ["Truyện tây đã đọc", "300 quyển", 85], ["Số vụ đã phá", "0", 3]], "color": "#ffcf3f", "side": "right" }
       ],
       "sounds": [
         { "at": "s02_03", "name": "footstep", "volume": 0.4 },
         { "at": "s02_07", "name": "impact-bass-1", "volume": 0.5 },
-        { "at": "s02_13+0.5", "name": "pop", "volume": 0.6 },
-        { "at": "s02_11.end+0.3", "name": "whoosh-short", "volume": 0.4 }
+        { "at": "s02_11.end+0.3", "name": "whoosh-short", "volume": 0.4 },
+        { "at": "s02_01+1.8", "name": "pop", "volume": 0.5 },
+        { "at": "s02_13+0.5", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -244,9 +250,13 @@
         { "at": "s03_11+1.2", "size": "two", "target": ["trinh", "writer"], "angle": 6 },
         { "at": "s03_12-0.1", "size": "two", "target": ["trinh", "writer"], "pushIn": 0.12 }
       ],
+      "titles": [
+        { "at": "s03_10+0.3", "until": "s03_11+1.1", "kind": "card", "name": "Người đàn bà qua đường", "stats": [["Vẻ mặt", "buồn", 90], ["Trinh nhìn", "rất kỹ", 100]], "color": "#d9c2ff", "side": "right" }
+      ],
       "sounds": [
         { "at": 0.5, "name": "pop", "volume": 0.4 },
-        { "at": "s03_11", "name": "impact-bass-2", "volume": 0.35 }
+        { "at": "s03_11", "name": "impact-bass-2", "volume": 0.35 },
+        { "at": "s03_10+0.3", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -319,7 +329,7 @@
         { "actor": "writer", "x": 0.7, "z": 0.2, "facing": -50, "emotion": "neutral" }
       ],
       "dialogue": [
-        { "id": "s05_01", "wait": 1, "pauseBefore": 0 },
+        { "id": "s05_01", "wait": 2.2, "pauseBefore": 0 },
         { "id": "s05_02", "actor": "trinh", "text": "Anh nghĩ thế nào?" },
         { "id": "s05_03", "actor": "writer", "text": "Đẹp!", "pauseBefore": 0.4 },
         { "id": "s05_04", "actor": "trinh", "text": "Ma bùn! Ai hỏi thế?", "pauseBefore": 0.3 },
@@ -362,7 +372,7 @@
       ],
       "shots": [
         { "at": 0, "size": "wide", "x": 0, "width": 5.8 },
-        { "at": "s05_02+0.4", "size": "medium", "target": "lady", "follow": true, "angle": 24 },
+        { "at": 1.3, "size": "medium", "target": "lady", "follow": true, "angle": 24, "offsetX": 0.5 },
         { "at": "s05_03-0.1", "size": "medium", "target": "writer", "angle": -19, "pushIn": 0.1 },
         { "at": "s05_04-0.1", "size": "two", "target": ["trinh", "writer"], "shake": 0.02 },
         { "at": "s05_05-0.1", "size": "medium", "target": "trinh", "angle": 38 },
@@ -375,10 +385,14 @@
         { "at": "s05_11+2.8", "size": "close", "target": "trinh", "angle": 34 },
         { "at": "s05_12-0.1", "size": "medium", "target": "writer", "angle": 0, "pushIn": 0.12 }
       ],
+      "titles": [
+        { "at": 1.45, "until": "s05_03-0.1", "kind": "card", "name": "Cô tân thời", "stats": [["Thướt tha", "100%", 100], ["Vội vã", "80%", 80]], "color": "#ffb0d0", "side": "right" }
+      ],
       "sounds": [
         { "at": 0.5, "name": "sparkle", "volume": 0.35 },
         { "at": "s05_03", "name": "chime", "volume": 0.35 },
-        { "at": "s05_04", "name": "thud", "volume": 0.5 }
+        { "at": "s05_04", "name": "thud", "volume": 0.5 },
+        { "at": 1.45, "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -409,7 +423,7 @@
         { "id": "s06_10", "actor": "trinh", "text": "Đồ hèn! Một vụ ám sát bí mật! Anh thấy người quần áo nâu không?", "pauseBefore": 0.3 },
         { "id": "s06_11", "actor": "writer", "text": "Không.", "pauseBefore": 0.4 },
         { "id": "s06_12", "actor": "trinh", "text": "Kia kìa! Cái bóng đen đen đằng xa. Nó đấy!", "pauseBefore": 0.3 },
-        { "id": "s06_13", "wait": 1.3, "pauseBefore": 0 }
+        { "id": "s06_13", "wait": 2, "pauseBefore": 0 }
       ],
       "events": [
         { "at": 0, "actor": "trinh", "action": "walk", "to": [-0.8, 0], "speed": 0.95 },
@@ -440,11 +454,12 @@
         { "at": "s06_12-0.1", "actor": "trinh", "action": "turn", "to": 100 },
         { "at": "s06_12", "actor": "trinh", "lookAt": "suspect" },
         { "at": "s06_12+0.1", "actor": "trinh", "action": "point", "duration": 2.4 },
-        { "at": "s06_10-0.5", "actor": "suspect", "action": "walk", "to": [8, -2.8], "speed": 1.35, "gait": { "lean": 8 } },
+        { "at": "s06_10-0.5", "actor": "suspect", "action": "walk", "to": [0.4, -2.7], "speed": 2.4, "gait": { "lean": 8 } },
+        { "at": "s06_12", "actor": "suspect", "action": "walk", "to": [8, -2.8], "speed": 1, "gait": { "lean": 8 } },
         { "at": "s06_12+0.8", "actor": "writer", "lookAt": "suspect" },
         { "at": "s06_12+1.2", "actor": "writer", "emotion": "surprised" },
-        { "at": "s06_13", "actor": "trinh", "action": "run", "to": [4.5, 0], "speed": 0.8 },
-        { "at": "s06_13+0.4", "actor": "writer", "action": "run", "to": [4, 0.2], "speed": 0.8 }
+        { "at": "s06_13+1", "actor": "trinh", "action": "run", "to": [4.5, 0], "speed": 0.8 },
+        { "at": "s06_13+1.3", "actor": "writer", "action": "run", "to": [4, 0.2], "speed": 0.8 }
       ],
       "shots": [
         { "at": 0, "size": "wide", "x": -2.2, "width": 6.2, "truck": 1 },
@@ -460,13 +475,17 @@
         { "at": "s06_11-0.1", "size": "close", "target": "writer", "angle": 38 },
         { "at": "s06_12-0.1", "size": "wide", "x": 0.8, "width": 6.4 }
       ],
+      "titles": [
+        { "at": "s06_12+0.5", "until": "s06_13+1", "kind": "card", "name": "Người áo nâu", "stats": [["Khả nghi (theo Trinh)", "100%", 100], ["Vội vàng", "120%", 100]], "color": "#e8c39a", "side": "right", "y": 50 }
+      ],
       "props": [
         { "at": "s06_04+0.9", "until": "s06_05.end", "image": "notebook", "heldBy": "trinh", "side": "left", "width": 0.34, "y": 0.07, "z": 0.1, "x": 0.03 }
       ],
       "sounds": [
         { "at": "s06_06", "name": "impact-bass-1", "volume": 0.45 },
         { "at": "s06_04+1", "name": "typing", "volume": 0.12 },
-        { "at": "s06_13", "name": "whoosh-short", "volume": 0.3 }
+        { "at": "s06_13+1", "name": "whoosh-short", "volume": 0.3 },
+        { "at": "s06_12+0.5", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -482,7 +501,7 @@
       "cast": [
         { "actor": "trinh", "x": -4.6, "z": 0.1, "facing": 90, "emotion": "determined" },
         { "actor": "writer", "x": -5.5, "z": 0.2, "facing": 90, "emotion": "shy" },
-        { "actor": "suspect", "x": 7.5, "z": 0.9, "facing": -90, "emotion": "surprised" }
+        { "actor": "suspect", "x": 5.6, "z": 0.9, "facing": -90, "emotion": "surprised" }
       ],
       "dialogue": [
         { "id": "s07_01", "actor": "narrator", "text": "Chúng tôi rón rén theo hút tên sát nhân. Nhưng trời tối và lặng lẽ quá, làm chúng tôi vừa mù, vừa điếc." },
@@ -501,9 +520,9 @@
         { "id": "s07_14", "actor": "writer", "text": "Thôi! Tôi sợ. Anh cho tôi ở lại.", "pauseBefore": 0.3 }
       ],
       "events": [
-        { "at": 0, "actor": "trinh", "action": "walk", "to": [-0.55, 0], "speed": 0.72, "gait": { "lean": 14, "bounce": 1.6, "stepWidth": 1.2 } },
-        { "at": 0, "actor": "writer", "action": "walk", "to": [-1.25, 0.05], "speed": 0.72, "gait": { "lean": 14, "bounce": 1.6 } },
-        { "at": "s07_02-0.6", "actor": "suspect", "action": "walk", "to": [-7, 0.9], "speed": 1.3, "gait": { "bounce": 1.7, "lean": 6 } },
+        { "at": 0, "actor": "trinh", "action": "walk", "to": [-0.55, 0], "speed": 0.72, "gait": { "straight": 0, "lean": 14, "bounce": 1.6 } },
+        { "at": 0, "actor": "writer", "action": "walk", "to": [-1.25, 0.05], "speed": 0.72, "gait": { "straight": 0, "lean": 14, "bounce": 1.6 } },
+        { "at": "s07_02", "actor": "suspect", "action": "run", "to": [-7, 0.9], "speed": 0.8 },
         { "at": "s07_02+0.3", "actor": "trinh", "action": "hush", "duration": 2.4 },
         { "at": "s07_02+0.3", "actor": "writer", "emotion": "surprised" },
         { "at": "s07_02+1", "actor": "trinh", "lookAt": "suspect" },
@@ -648,8 +667,8 @@
       "shots": [
         { "at": 0, "size": "wide", "x": 0.3, "width": 5.4, "pushIn": 0.05 },
         { "at": "s08_02-0.1", "size": "medium", "target": "writer", "angle": 6 },
-        { "at": "s08_03+0.6", "size": "two", "target": ["trinh", "writer"], "angle": 0 },
-        { "at": "s08_04", "size": "two", "target": ["trinh", "writer"], "shake": 0.04 },
+        { "at": "s08_03", "size": "medium", "target": "writer", "angle": -6, "pushIn": 0.12, "offsetX": 0.1 },
+        { "at": "s08_04-0.05", "size": "two", "target": ["trinh", "writer"], "shake": 0.04 },
         { "at": "s08_05-0.1", "size": "medium", "target": "trinh", "angle": 34 },
         { "at": "s08_06-0.1", "size": "medium", "target": "writer", "angle": -29 },
         { "at": "s08_07", "size": "close", "target": "trinh", "angle": 0, "pushIn": 0.08 },
@@ -668,12 +687,14 @@
         { "at": "s08_21", "size": "close", "target": "writer", "angle": -4, "pushIn": 0.12 }
       ],
       "titles": [
-        { "at": "s08_03-0.1", "until": "s08_04", "kind": "label", "text": "Mười lăm phút sau" }
+        { "at": "s08_01+0.3", "until": "s08_01.end+0.1", "kind": "card", "name": "Người canh ruộng", "stats": [["Canh su hào", "100%", 100], ["Canh bắp cải", "100%", 100]], "color": "#ffc27a", "side": "right" },
+        { "at": "s08_03-0.1", "until": "s08_04", "kind": "label", "y": 64, "text": "Mười lăm phút sau" }
       ],
       "sounds": [
         { "at": "s08_04", "name": "crash", "volume": 0.3 },
         { "at": "s08_15.end+0.4", "name": "error", "volume": 0.3 },
-        { "at": "s08_03-0.1", "name": "whoosh", "volume": 0.3 }
+        { "at": "s08_03-0.1", "name": "whoosh", "volume": 0.3 },
+        { "at": "s08_01+0.3", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -748,7 +769,7 @@
       ],
       "shots": [
         { "at": 0, "size": "wide", "x": 0, "width": 6.6, "pushIn": 0.12 },
-        { "at": "s09_02-0.1", "size": "two", "target": ["trinh", "writer"], "shake": 0.03 },
+        { "at": "s09_02-0.1", "size": "wide", "x": 0, "width": 6, "shake": 0.03 },
         { "at": "s09_04-0.1", "size": "medium", "target": "trinh", "angle": 38 },
         { "at": "s09_05-0.1", "size": "wide", "x": 0, "width": 5 },
         { "at": "s09_06-0.1", "size": "medium", "target": "writer", "angle": 24 },
@@ -764,10 +785,16 @@
         { "at": "s09_16-0.1", "size": "wide", "x": 0, "width": 5 },
         { "at": "s09_17-0.1", "size": "two", "target": ["trinh", "writer"], "angle": 6, "pushIn": 0.1 }
       ],
+      "titles": [
+        { "at": "s09_02", "until": "s09_03.end+0.1", "kind": "card", "name": "Chó nhà cụ Nghị", "stats": [["Gâu", "4 tiếng", 100]], "color": "#d0c6b8", "side": "left" },
+        { "at": "s09_03", "until": "s09_04+2.4", "kind": "card", "name": "Cụ Nghị", "stats": [["Mở cổng cho khách", "0 lần", 3], ["Tin lời Trinh", "1%", 2]], "color": "#ff9c8f", "side": "right" }
+      ],
       "sounds": [
         { "at": "s09_01.end+0.1", "name": "chime", "volume": 0.6 },
         { "at": "s09_10", "name": "impact-bass-1", "volume": 0.4 },
-        { "at": "s09_12+0.2", "name": "impact-bass-1", "volume": 0.4 }
+        { "at": "s09_12+0.2", "name": "impact-bass-1", "volume": 0.4 },
+        { "at": "s09_02", "name": "pop", "volume": 0.5 },
+        { "at": "s09_03", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -788,7 +815,7 @@
         { "id": "s10_01", "actor": "narrator", "text": "Độ mười phút sau, có ba người cầm gậy đến gần chúng tôi." },
         { "id": "s10_02", "actor": "trinh", "text": "Đây là người nhà cụ Nghị?", "pauseBefore": 0.4 },
         { "id": "s10_03", "actor": "thin", "text": "Vâng. Cậu Cả tôi đấy. Hai chúng tôi là người nhà.", "pauseBefore": 0.2 },
-        { "id": "s10_04", "wait": 1.5, "pauseBefore": 0 },
+        { "id": "s10_04", "wait": 7.1, "pauseBefore": 0 },
         { "id": "s10_05", "actor": "trinh", "text": "Tôi tưởng ông… bị chặn đường xuống Nam Định?" },
         { "id": "s10_06", "actor": "eldest", "text": "Tôi tính đi, nhưng đã định không đi, từ buổi sáng.", "pauseBefore": 0.4 },
         { "id": "s10_07", "wait": 1.3, "pauseBefore": 0 },
@@ -809,10 +836,16 @@
         { "at": "s10_02-0.2", "actor": "stout", "lookAt": "trinh" },
         { "at": "s10_03+0.7", "actor": "thin", "action": "offer", "duration": 1.6 },
         { "at": "s10_03+1.2", "actor": "trinh", "lookAt": "eldest" },
-        { "at": "s10_04", "actor": "trinh", "emotion": "surprised" },
-        { "at": "s10_04", "actor": "trinh", "emotion": "surprised", "action": "surprised", "duration": 1.4 },
-        { "at": "s10_04+0.6", "actor": "writer", "lookAt": "trinh" },
-        { "at": "s10_04+0.6", "actor": "writer", "emotion": "sly" },
+        { "at": "s10_04+5.6", "actor": "trinh", "emotion": "surprised" },
+        { "at": "s10_04+5.6", "actor": "trinh", "emotion": "surprised", "action": "surprised", "duration": 1.4 },
+        { "at": "s10_04+6.2", "actor": "writer", "lookAt": "trinh" },
+        { "at": "s10_04+6.2", "actor": "writer", "emotion": "sly" },
+        { "at": "s10_04+1.2", "actor": "thin", "lookAt": "camera" },
+        { "at": "s10_04+1.4", "actor": "thin", "emotion": "happy" },
+        { "at": "s10_04+3.4", "actor": "stout", "lookAt": "camera" },
+        { "at": "s10_04+3.7", "actor": "stout", "emotion": "happy" },
+        { "at": "s10_04+5.6", "actor": "thin", "lookAt": "trinh" },
+        { "at": "s10_04+5.6", "actor": "stout", "lookAt": "trinh" },
         { "at": "s10_05", "actor": "trinh", "action": "scratchHead", "duration": 2.2 },
         { "at": "s10_06+0.2", "actor": "eldest", "action": "talk", "duration": 2 },
         { "at": "s10_07", "actor": "trinh", "lookAt": "camera" },
@@ -838,7 +871,10 @@
         { "at": 0, "size": "wide", "x": 0.5, "width": 6 },
         { "at": "s10_02-0.1", "size": "medium", "target": "trinh", "angle": 38 },
         { "at": "s10_03-0.1", "size": "medium", "target": ["eldest", "thin", "stout"], "angle": -24 },
-        { "at": "s10_04", "size": "close", "target": "trinh", "angle": 29, "pushIn": 0.1 },
+        { "at": "s10_03+0.7", "size": "medium", "target": "eldest", "angle": -19, "offsetX": 0.5 },
+        { "at": "s10_04+1.1", "size": "medium", "target": "thin", "angle": -19, "offsetX": 0.5 },
+        { "at": "s10_04+3.4", "size": "medium", "target": "stout", "angle": -19, "offsetX": 0.5 },
+        { "at": "s10_04+5.6", "size": "close", "target": "trinh", "angle": 29, "pushIn": 0.1 },
         { "at": "s10_06-0.1", "size": "close", "target": "eldest", "angle": -34 },
         { "at": "s10_07", "size": "two", "target": ["trinh", "writer"], "angle": 6, "pushIn": 0.12 },
         { "at": "s10_08-0.1", "size": "two", "target": ["trinh", "eldest"] },
@@ -847,14 +883,22 @@
         { "at": "s10_10-0.1", "size": "medium", "target": "writer", "angle": 29 },
         { "at": "s10_11-0.1", "size": "two", "target": ["trinh", "writer"], "shake": 0.04 }
       ],
+      "titles": [
+        { "at": "s10_03+0.8", "until": "s10_04+1.05", "kind": "card", "name": "Cậu Cả, con cụ Nghị", "stats": [["Vai vế", "con trưởng", 90], ["Mặt tỉnh bơ", "100%", 100]], "color": "#b9f2a1", "side": "right", "y": 500 },
+        { "at": "s10_04+1.2", "until": "s10_04+3.35", "kind": "card", "name": "Người nhà (gầy)", "stats": [["Cân nặng", "nhẹ hều", 15], ["Vũ khí", "một cái gậy", 50]], "color": "#9fe0c8", "side": "right", "y": 500 },
+        { "at": "s10_04+3.5", "until": "s10_04+5.55", "kind": "card", "name": "Người nhà (béo)", "stats": [["Cân nặng", "khỏi nói", 100], ["Vũ khí", "một cái gậy", 50]], "color": "#8fb8ff", "side": "right", "y": 500 }
+      ],
       "props": [
         { "at": -1, "image": "wooden-stick", "heldBy": "eldest", "side": "right", "width": 0.09, "y": 0.05 },
         { "at": -1, "image": "wooden-stick", "heldBy": "thin", "side": "right", "width": 0.09, "y": 0.05 },
         { "at": -1, "image": "wooden-stick", "heldBy": "stout", "side": "right", "width": 0.09, "y": 0.05 }
       ],
       "sounds": [
-        { "at": "s10_04", "name": "error", "volume": 0.3 },
-        { "at": "s10_07", "name": "pluck", "volume": 0.4 }
+        { "at": "s10_04+5.6", "name": "error", "volume": 0.3 },
+        { "at": "s10_07", "name": "pluck", "volume": 0.4 },
+        { "at": "s10_03+0.8", "name": "pop", "volume": 0.5 },
+        { "at": "s10_04+1.2", "name": "pop", "volume": 0.5 },
+        { "at": "s10_04+3.5", "name": "pop", "volume": 0.5 }
       ]
     },
     {
@@ -865,16 +909,16 @@
       "leadOut": 0.7,
       "lightColor": "#9aa6da",
       "cast": [
-        { "actor": "trinh", "x": -0.9, "z": 0.7, "facing": 40, "emotion": "determined" },
-        { "actor": "writer", "x": 0.1, "z": 0.85, "facing": -40, "emotion": "shy" },
-        { "actor": "eldest", "x": 0.95, "z": 0.6, "facing": -45, "emotion": "neutral" },
-        { "actor": "thin", "x": 1.75, "z": 0.45, "facing": -50, "emotion": "neutral" },
-        { "actor": "stout", "x": 2.6, "z": 0.5, "facing": -55, "emotion": "neutral" }
+        { "actor": "trinh", "x": 1.5, "z": 0.7, "facing": -90, "emotion": "determined" },
+        { "actor": "writer", "x": 2.5, "z": 0.85, "facing": -90, "emotion": "shy" },
+        { "actor": "eldest", "x": 3.35, "z": 0.6, "facing": -90, "emotion": "neutral" },
+        { "actor": "thin", "x": 4.15, "z": 0.45, "facing": -90, "emotion": "neutral" },
+        { "actor": "stout", "x": 5, "z": 0.5, "facing": -90, "emotion": "neutral" }
       ],
       "dialogue": [
         { "id": "s11_01", "actor": "narrator", "text": "Chúng tôi rón rén trong sương mù đen kịt, đến bên lò gạch." },
-        { "id": "s11_02", "actor": "trinh", "text": "Bốn người trèo lên bốn góc! Hễ tôi hô một tiếng “Đấy!”, thì cùng phải reo ầm lên.", "pauseBefore": 0.3 },
-        { "id": "s11_03", "actor": "trinh", "text": "Còn anh. Khi thấy tôi bật đèn bấm, anh phải tụt ngay xuống, ôm ghì lấy nó!", "pauseBefore": 0.4 },
+        { "id": "s11_02", "actor": "trinh", "text": "Bốn người nấp vào bốn góc lò! Hễ tôi hô một tiếng “Đấy!”, thì cùng phải reo ầm lên.", "pauseBefore": 0.3 },
+        { "id": "s11_03", "actor": "trinh", "text": "Còn anh. Khi thấy tôi bật đèn bấm, anh phải nhảy ngay ra, ôm ghì lấy nó!", "pauseBefore": 0.4 },
         { "id": "s11_04", "actor": "writer", "text": "Thế… còn anh?", "pauseBefore": 0.5 },
         { "id": "s11_05", "actor": "trinh", "text": "Không được hỏi!", "pauseBefore": 0.2 },
         { "id": "s11_06", "actor": "writer", "text": "Tôi sợ tôi yếu hơn nó.", "pauseBefore": 0.4 },
@@ -885,6 +929,12 @@
         { "at": 0, "actor": "eldest", "lookAt": "trinh" },
         { "at": 0, "actor": "thin", "lookAt": "trinh" },
         { "at": 0, "actor": "stout", "lookAt": "trinh" },
+        { "at": 0, "actor": "trinh", "action": "walk", "to": [-0.9, 0.7], "speed": 0.85, "gait": { "straight": 0, "lean": 14, "bounce": 1.4 } },
+        { "at": 0, "actor": "writer", "action": "walk", "to": [0.1, 0.85], "speed": 0.85, "gait": { "straight": 0, "lean": 14, "bounce": 1.4 } },
+        { "at": 0, "actor": "eldest", "action": "walk", "to": [0.95, 0.6], "speed": 0.85, "gait": { "straight": 0, "lean": 14, "bounce": 1.4 } },
+        { "at": 0, "actor": "thin", "action": "walk", "to": [1.75, 0.45], "speed": 0.85, "gait": { "straight": 0, "lean": 14, "bounce": 1.4 } },
+        { "at": 0, "actor": "stout", "action": "walk", "to": [2.6, 0.5], "speed": 0.85, "gait": { "straight": 0, "lean": 14, "bounce": 1.4 } },
+        { "at": "s11_01.end-0.2", "actor": "trinh", "action": "turn", "to": 45 },
         { "at": "s11_02", "actor": "trinh", "lookAt": "eldest" },
         { "at": "s11_02+0.3", "actor": "trinh", "action": "point", "duration": 2 },
         { "at": "s11_02+2.8", "actor": "trinh", "action": "cheer", "duration": 1.8 },
@@ -904,7 +954,7 @@
         { "at": "s11_07+0.4", "actor": "writer", "emotion": "surprised" }
       ],
       "shots": [
-        { "at": 0, "size": "wide", "x": 0.3, "width": 6.8, "pushIn": 0.08 },
+        { "at": 0, "size": "wide", "x": 0.6, "width": 9.4, "pushIn": 0.14, "offsetY": 0.2 },
         { "at": "s11_02-0.1", "size": "medium", "target": "trinh", "angle": 34 },
         { "at": "s11_02+2.7", "size": "wide", "x": 0.8, "width": 5.6 },
         { "at": "s11_03-0.1", "size": "two", "target": ["trinh", "writer"] },
@@ -915,8 +965,8 @@
         { "at": "s11_07-0.1", "size": "two", "target": ["trinh", "writer"], "shake": 0.03 }
       ],
       "props": [
-        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.3, "width": 5 },
-        { "at": -1, "image": "kiln-wall-front", "x": 0, "z": -0.55, "width": 5.4 }
+        { "at": -1, "image": "kiln-wall-side", "x": 0, "z": -5.5, "width": 9, "rotate": [0, 0, 0] },
+        { "at": -1, "image": "kiln-wall-front", "x": 0, "z": -0.55, "width": 10, "rotate": [0, 0, 0] }
       ],
       "sounds": [
         { "at": "s11_07", "name": "impact-bass-1", "volume": 0.4 }
@@ -928,17 +978,17 @@
       "wind": 1,
       "leadIn": 0.6,
       "leadOut": 0.5,
-      "lightColor": "#8f9bd2",
+      "lightColor": "#98a4da",
       "cast": [
-        { "actor": "eldest", "x": -2.45, "z": -0.62, "facing": 20, "emotion": "neutral", "y": 1.88 },
-        { "actor": "thin", "x": -2.2, "z": -2.35, "facing": 20, "emotion": "neutral", "y": 1.88 },
-        { "actor": "stout", "x": 2.2, "z": -2.35, "facing": -20, "emotion": "neutral", "y": 1.88 },
-        { "actor": "writer", "x": 2.45, "z": -0.62, "facing": -20, "emotion": "shy", "y": 1.88 },
-        { "actor": "trinh", "x": -4.2, "z": 0.5, "facing": 90, "emotion": "determined" },
-        { "actor": "suspect", "x": 7.6, "z": 0.6, "facing": -90, "emotion": "surprised" }
+        { "actor": "eldest", "x": -3.4, "z": -2.1, "facing": 30, "emotion": "neutral" },
+        { "actor": "thin", "x": -3.3, "z": 0.25, "facing": 40, "emotion": "neutral" },
+        { "actor": "stout", "x": 3.5, "z": -2.1, "facing": -30, "emotion": "neutral" },
+        { "actor": "writer", "x": 3.25, "z": 0.3, "facing": -30, "emotion": "shy" },
+        { "actor": "trinh", "x": 0.7, "z": -1.9, "facing": 20, "emotion": "determined" },
+        { "actor": "suspect", "x": 4.5, "z": -5.6, "facing": -90, "emotion": "surprised" }
       ],
       "dialogue": [
-        { "id": "s12_01", "actor": "narrator", "text": "Trông bốn thằng chồm chỗm, đen ngòm, ngồi trên bốn góc tường, tôi nghĩ ngay đến cái xe đám ma." },
+        { "id": "s12_01", "actor": "narrator", "text": "Trông bốn thằng chồm chỗm, đen ngòm, ngồi ở bốn góc lò, tôi nghĩ ngay đến cái xe đám ma." },
         { "id": "s12_02", "wait": 1, "pauseBefore": 0 },
         { "id": "s12_03", "actor": "narrator", "text": "Mà xe đám ma, thì cái xác bao giờ cũng ở giữa. Vậy thì thằng giết người chết. Chúng tôi sống!" },
         { "id": "s12_04", "actor": "trinh", "text": "Suỵt!", "pauseBefore": 0.4 },
@@ -953,40 +1003,47 @@
         { "id": "s12_13", "actor": "thin", "text": "A! Bắt lấy nó!", "pauseBefore": 0 },
         { "id": "s12_14", "actor": "eldest", "text": "Bắt lấy nó!", "pauseBefore": 0 },
         { "id": "s12_15", "wait": 1.4, "pauseBefore": 0 },
-        { "id": "s12_16", "actor": "narrator", "text": "Tôi cuống quít, co rúm cả vó lại, không sao tụt xuống được." },
+        { "id": "s12_16", "actor": "narrator", "text": "Tôi cuống quít, co rúm cả vó lại, không sao nhảy ra được." },
         { "id": "s12_17", "wait": 0.7, "pauseBefore": 0 }
       ],
       "events": [
-        { "at": -2, "actor": "eldest", "action": "sit", "seatHeight": 0.1, "duration": 200 },
-        { "at": -2, "actor": "thin", "action": "sit", "seatHeight": 0.1, "duration": 200 },
-        { "at": -2, "actor": "stout", "action": "sit", "seatHeight": 0.1, "duration": 200 },
         { "at": -2, "actor": "writer", "action": "sit", "seatHeight": 0.1, "duration": 200 },
+        { "at": -2, "actor": "eldest", "action": "sit", "seatHeight": 0.1, "until": "s12_12+0.5" },
+        { "at": -2, "actor": "thin", "action": "sit", "seatHeight": 0.1, "until": "s12_12+0.5" },
+        { "at": -2, "actor": "stout", "action": "sit", "seatHeight": 0.1, "until": "s12_12+0.5" },
         { "at": "s12_01+1", "actor": "writer", "lookAt": "eldest" },
         { "at": "s12_02", "actor": "writer", "lookAt": "camera" },
         { "at": "s12_03+2.8", "actor": "writer", "emotion": "happy" },
-        { "at": 0, "actor": "trinh", "action": "walk", "to": [-2.9, 0.9], "speed": 0.6, "gait": { "lean": 14, "bounce": 1.4 } },
         { "at": "s12_04-0.1", "actor": "trinh", "action": "hush", "duration": 1.6 },
         { "at": "s12_04", "actor": "writer", "emotion": "surprised" },
-        { "at": "s12_04", "actor": "trinh", "lookAt": [6, 0.6] },
-        { "at": "s12_04+0.4", "actor": "writer", "lookAt": "suspect" },
-        { "at": "s12_04+0.4", "actor": "eldest", "lookAt": "suspect" },
-        { "at": "s12_04+0.4", "actor": "thin", "lookAt": "suspect" },
-        { "at": "s12_04+0.4", "actor": "stout", "lookAt": "suspect" },
-        { "at": "s12_05-0.4", "actor": "suspect", "action": "walk", "to": [1.26, 0.5], "speed": 1.35, "gait": { "lean": 10 } },
-        { "at": "s12_06-0.4", "actor": "suspect", "action": "walk", "to": [1.26, -1.35], "speed": 1 },
-        { "at": "s12_06+1.2", "actor": "suspect", "action": "walk", "to": [0, -1.4], "speed": 1 },
-        { "at": "s12_07", "actor": "writer", "lookAt": [0.4, -1.4] },
+        { "at": "s12_04+0.4", "actor": "writer", "lookAt": [1.1, -2.8] },
+        { "at": "s12_04+0.4", "actor": "eldest", "lookAt": [1.1, -2.8] },
+        { "at": "s12_04+0.4", "actor": "thin", "lookAt": [1.1, -2.8] },
+        { "at": "s12_04+0.4", "actor": "stout", "lookAt": [1.1, -2.8] },
+        { "at": "s12_04+1.1", "actor": "trinh", "action": "walk", "to": [-0.3, -2.35], "speed": 1, "gait": { "straight": 0, "lean": 14 } },
+        { "at": "s12_05+1", "actor": "trinh", "action": "turn", "to": 50 },
+        { "at": "s12_05-0.3", "actor": "suspect", "action": "walk", "to": [1.14, -4], "speed": 1.5, "gait": { "straight": 0, "lean": 10 } },
+        { "at": "s12_05+0.5", "actor": "suspect", "action": "walk", "to": [1.14, -2], "speed": 1.25, "gait": { "straight": 0, "lean": 10 } },
+        { "at": "s12_05+0.6", "actor": "suspect", "action": "walk", "to": [1.9, -0.5], "speed": 1.25, "gait": { "straight": 0, "lean": 10 } },
+        { "at": "s12_05+0.7", "actor": "suspect", "action": "turn", "to": 0 },
+        { "at": "s12_07+3", "actor": "suspect", "action": "sit", "seatHeight": 0.2, "until": "s12_12+0.5" },
+        { "at": "s12_05+1.5", "actor": "writer", "lookAt": "suspect" },
+        { "at": "s12_05+1.5", "actor": "eldest", "lookAt": "suspect" },
+        { "at": "s12_05+1.5", "actor": "thin", "lookAt": "suspect" },
+        { "at": "s12_05+1.5", "actor": "stout", "lookAt": "suspect" },
+        { "at": "s12_06+0.8", "actor": "trinh", "lookAt": "suspect" },
         { "at": "s12_07", "actor": "writer", "emotion": "neutral" },
+        { "at": "s12_08", "actor": "suspect", "emotion": "determined" },
         { "at": "s12_08", "actor": "writer", "emotion": "surprised" },
-        { "at": "s12_07+1.5", "actor": "eldest", "lookAt": [0, -1.4] },
-        { "at": "s12_08", "actor": "eldest", "emotion": "surprised" },
-        { "at": "s12_08", "actor": "stout", "lookAt": "thin" },
-        { "at": "s12_08", "actor": "thin", "lookAt": "stout" },
+        { "at": "s12_08+0.2", "actor": "eldest", "emotion": "surprised" },
         { "at": "s12_09", "actor": "writer", "lookAt": "camera" },
-        { "at": "s12_10", "actor": "writer", "lookAt": [0.4, -1.4] },
-        { "at": "s12_07", "actor": "trinh", "action": "walk", "to": [-0.4, 0.9], "speed": 0.5, "gait": { "lean": 14, "bounce": 1.4 } },
-        { "at": "s12_11", "actor": "trinh", "lookAt": [1.3, -0.5] },
+        { "at": "s12_10", "actor": "writer", "lookAt": "suspect" },
+        { "at": "s12_10", "actor": "suspect", "emotion": "crying" },
+        { "at": "s12_10.end", "actor": "suspect", "emotion": "happy" },
+        { "at": "s12_08", "actor": "trinh", "action": "walk", "to": [0.45, -1.2], "speed": 0.5, "gait": { "straight": 0, "lean": 14, "bounce": 1.4 } },
+        { "at": "s12_11+0.2", "actor": "trinh", "action": "turn", "to": 65 },
         { "at": "s12_12", "actor": "trinh", "action": "point", "duration": 2.6 },
+        { "at": "s12_12+0.1", "actor": "suspect", "emotion": "surprised" },
         { "at": "s12_12+0.3", "actor": "eldest", "action": "cheer", "duration": 3 },
         { "at": "s12_12+0.35", "actor": "thin", "action": "cheer", "duration": 3 },
         { "at": "s12_12+0.4", "actor": "stout", "action": "cheer", "duration": 3 },
@@ -994,40 +1051,48 @@
         { "at": "s12_12+0.3", "actor": "thin", "emotion": "laughing" },
         { "at": "s12_12+0.3", "actor": "stout", "emotion": "laughing" },
         { "at": "s12_12+0.2", "actor": "writer", "emotion": "surprised" },
-        { "at": "s12_12+0.2", "actor": "writer", "action": "cry", "until": "s12_16" },
-        { "at": "s12_12+0.5", "actor": "suspect", "action": "run", "to": [1.26, -1.35], "speed": 1 },
-        { "at": "s12_13", "actor": "suspect", "action": "run", "to": [1.26, 0.6], "speed": 1 },
-        { "at": "s12_14", "actor": "suspect", "action": "run", "to": [8.5, 0.9], "speed": 1.2 },
-        { "at": "s12_14+0.5", "actor": "trinh", "action": "run", "to": [8, 0.9], "speed": 1 },
-        { "at": "s12_14+0.3", "actor": "writer", "lookAt": "suspect" },
+        { "at": "s12_12+0.2", "actor": "writer", "action": "cower", "until": "end" },
+        { "at": "s12_13+0.2", "actor": "suspect", "action": "run", "to": [1.3, -1.9], "speed": 1 },
+        { "at": "s12_13+0.3", "actor": "suspect", "action": "run", "to": [1.14, -3.6], "speed": 1.1 },
+        { "at": "s12_13+0.4", "actor": "suspect", "action": "run", "to": [5, -5.5], "speed": 1.2 },
+        { "at": "s12_14+0.7", "actor": "trinh", "action": "run", "to": [1.14, -2.2], "speed": 1 },
+        { "at": "s12_14+0.8", "actor": "trinh", "action": "run", "to": [1.3, -4], "speed": 1 },
+        { "at": "s12_14+0.9", "actor": "trinh", "action": "run", "to": [5, -5.5], "speed": 1 },
+        { "at": "s12_14", "actor": "writer", "lookAt": [1.1, -3] },
         { "at": "s12_16", "actor": "writer", "lookAt": "camera" },
-        { "at": "s12_16", "actor": "writer", "emotion": "shy" },
-        { "at": "s12_16+0.4", "actor": "writer", "action": "rubHands", "duration": 4 }
+        { "at": "s12_16", "actor": "writer", "emotion": "shy" }
       ],
       "shots": [
-        { "at": 0, "size": "wide", "x": 0, "width": 8.2, "pushIn": 0.1, "height": 0.2 },
-        { "at": "s12_02", "size": "medium", "target": "writer", "angle": -19 },
-        { "at": "s12_03+2.4", "size": "close", "target": "writer", "angle": -24, "pushIn": 0.08 },
-        { "at": "s12_04-0.1", "size": "medium", "target": "trinh", "angle": 24 },
-        { "at": "s12_05-0.1", "size": "wide", "x": 1.2, "width": 7.6 },
-        { "at": "s12_07-0.1", "size": "medium", "target": "writer", "angle": -29, "pushIn": 0.06 },
-        { "at": "s12_08-0.1", "size": "wide", "x": 0, "width": 7.2, "pushIn": 0.08 },
-        { "at": "s12_09", "size": "close", "target": "writer", "angle": -19 },
-        { "at": "s12_10-0.1", "size": "close", "target": "eldest", "angle": 24 },
-        { "at": "s12_11", "size": "wide", "x": 0, "width": 7.4 },
-        { "at": "s12_12-0.1", "size": "medium", "target": "trinh", "angle": 0, "shake": 0.05 },
-        { "at": "s12_12.end+0.05", "size": "wide", "x": 0.6, "width": 7.6, "shake": 0.05 },
-        { "at": "s12_16-0.1", "size": "medium", "target": "writer", "angle": -19, "pushIn": 0.12 }
+        { "at": 0, "size": "wide", "x": 0, "z": -0.6, "width": 8.8, "pushIn": 0.08, "offsetY": 0.1 },
+        { "at": "s12_02", "size": "medium", "target": "writer", "angle": -19, "offsetY": -0.8 },
+        { "at": "s12_03+2.4", "size": "close", "target": "writer", "angle": -24, "pushIn": 0.08, "offsetY": -1.35 },
+        { "at": "s12_04-0.1", "size": "medium", "target": "trinh", "angle": 0 },
+        { "at": "s12_05-0.1", "size": "wide", "x": 0.9, "z": -1.2, "width": 6.6, "offsetY": 0.05 },
+        { "at": "s12_07-0.1", "size": "medium", "target": "writer", "angle": -29, "pushIn": 0.06, "offsetY": -0.8 },
+        { "at": "s12_08-0.1", "size": "medium", "target": "suspect", "angle": 0, "offsetY": -0.7, "pushIn": 0.1 },
+        { "at": "s12_09", "size": "close", "target": "writer", "angle": -19, "offsetY": -1.35 },
+        { "at": "s12_10-0.1", "size": "close", "target": "suspect", "angle": 0, "offsetY": -1.3, "pushIn": 0.12 },
+        { "at": "s12_11", "size": "wide", "x": 0.4, "z": -0.8, "width": 8 },
+        { "at": "s12_12-0.1", "size": "medium", "target": "trinh", "angle": 19, "shake": 0.05 },
+        { "at": "s12_12.end+0.05", "size": "wide", "x": 0.2, "z": -0.6, "width": 8.8, "shake": 0.05, "offsetY": 0.1 },
+        { "at": "s12_16-0.1", "size": "medium", "target": "writer", "angle": -19, "pushIn": 0.12, "offsetY": -0.8 }
       ],
       "props": [
-        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.3, "width": 5 },
-        { "at": -1, "image": "kiln-wall-front", "x": 0, "z": -0.55, "width": 5.4 },
-        { "at": "s12_12", "until": "end", "image": "flashlight-on", "heldBy": "trinh", "side": "right", "width": 2.4, "anchor": [0.05, 0.5], "tilt": -12, "x": 0, "y": 0, "z": 0.12, "glow": true, "moths": 5 }
+        { "at": -1, "image": "kiln-floor", "x": 0, "y": -3.512, "z": 0.7, "width": 9, "rotate": [-90, 0, 0] },
+        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.8, "width": 9, "rotate": [0, 0, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": -4.44, "z": 0.62, "width": 7, "rotate": [0, 90, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": 4.44, "z": 0.62, "width": 7, "rotate": [0, -90, 0] },
+        { "at": -1, "image": "brick-stack", "x": -3.4, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": -3.3, "z": 0.8, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.5, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.25, "z": 0.85, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 1.9, "z": 0.05, "width": 1.3 },
+        { "at": "s12_12", "until": "s12_14+0.6", "image": "flashlight-on", "heldBy": "trinh", "side": "right", "width": 2.4, "anchor": [0.05, 0.5], "tilt": -14, "x": 0, "y": 0, "z": 0.12, "glow": true, "moths": 5 }
       ],
       "sounds": [
         { "at": "s12_05", "name": "heartbeat", "volume": 0.5 },
         { "at": "s12_12", "name": "crash", "volume": 0.5 },
-        { "at": "s12_14", "name": "whoosh", "volume": 0.5 }
+        { "at": "s12_13+0.3", "name": "whoosh", "volume": 0.5 }
       ]
     },
     {
@@ -1038,21 +1103,23 @@
       "leadOut": 1,
       "lightColor": "#9aa6da",
       "cast": [
-        { "actor": "trinh", "x": 5.5, "z": 0.5, "facing": -90, "emotion": "angry" },
+        { "actor": "trinh", "x": 4, "z": -5.2, "facing": -90, "emotion": "angry" },
         { "actor": "writer", "x": -0.45, "z": 0.6, "facing": 40, "emotion": "shy" },
         { "actor": "eldest", "x": -1.5, "z": 0.35, "facing": 50, "emotion": "neutral" },
         { "actor": "thin", "x": -2.3, "z": 0.2, "facing": 55, "emotion": "neutral" },
         { "actor": "stout", "x": -3.1, "z": 0.3, "facing": 60, "emotion": "neutral" }
       ],
       "dialogue": [
-        { "id": "s13_01", "wait": 1.6, "pauseBefore": 0 },
+        { "id": "s13_01", "wait": 2.6, "pauseBefore": 0 },
         { "id": "s13_02", "actor": "trinh", "text": "Chỉ tại thằng này mà hỏng cả việc! Đồ khốn nạn!" },
         { "id": "s13_03", "actor": "trinh", "text": "Biết bao công phu, người ta mới khám phá ra vụ này. Nay nó làm hỏng!" },
         { "id": "s13_04", "actor": "writer", "text": "Tôi… tôi…", "pauseBefore": 0.3 },
-        { "id": "s13_05", "actor": "trinh", "text": "Nhưng nó bối rối, tất chưa kịp đem theo cái gì. Đi theo đây! Bắt lấy tang vật!", "pauseBefore": 0.5 }
+        { "id": "s13_05", "actor": "trinh", "text": "Nhưng nó bối rối, tất chưa kịp đem theo cái gì. Tìm kỹ, tất bắt được tang vật!", "pauseBefore": 0.5 }
       ],
       "events": [
-        { "at": 0, "actor": "trinh", "action": "run", "to": [0.75, 0.55], "speed": 0.9 },
+        { "at": 0, "actor": "trinh", "action": "run", "to": [1.14, -3.6], "speed": 1.1 },
+        { "at": 0.05, "actor": "trinh", "action": "run", "to": [1.05, -1.4], "speed": 1.1 },
+        { "at": 0.1, "actor": "trinh", "action": "run", "to": [0.8, 0.55], "speed": 1 },
         { "at": 0, "actor": "writer", "lookAt": "trinh" },
         { "at": 0, "actor": "eldest", "lookAt": "trinh" },
         { "at": 0, "actor": "thin", "lookAt": "trinh" },
@@ -1067,9 +1134,7 @@
         { "at": "s13_05", "actor": "trinh", "emotion": "determined" },
         { "at": "s13_05+0.4", "actor": "trinh", "action": "crossArms", "duration": 2 },
         { "at": "s13_05+2.8", "actor": "trinh", "action": "point", "duration": 1.8 },
-        { "at": "s13_05+2", "actor": "eldest", "lookAt": "trinh" },
-        { "at": "s13_05.end", "actor": "trinh", "lookAt": null },
-        { "at": "s13_05.end", "actor": "trinh", "action": "walk", "to": [1.26, -0.2], "speed": 1.1 }
+        { "at": "s13_05+2", "actor": "eldest", "lookAt": "trinh" }
       ],
       "shots": [
         { "at": 0, "size": "wide", "x": -0.6, "width": 6.6 },
@@ -1080,8 +1145,15 @@
         { "at": "s13_05+2.6", "size": "wide", "x": -0.3, "width": 6 }
       ],
       "props": [
-        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.3, "width": 5 },
-        { "at": -1, "image": "kiln-wall-front", "x": 0, "z": -0.55, "width": 5.4 }
+        { "at": -1, "image": "kiln-floor", "x": 0, "y": -3.512, "z": 0.7, "width": 9, "rotate": [-90, 0, 0] },
+        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.8, "width": 9, "rotate": [0, 0, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": -4.44, "z": 0.62, "width": 7, "rotate": [0, 90, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": 4.44, "z": 0.62, "width": 7, "rotate": [0, -90, 0] },
+        { "at": -1, "image": "brick-stack", "x": -3.4, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": -3.3, "z": 0.8, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.5, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.25, "z": 0.85, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 1.9, "z": 0.05, "width": 1.3 }
       ],
       "sounds": [
         { "at": "s13_02", "name": "thud", "volume": 0.5 }
@@ -1089,7 +1161,7 @@
     },
     {
       "id": "s14",
-      "background": "kiln-inside-night",
+      "background": "night-field",
       "wind": 1,
       "leadIn": 0.5,
       "leadOut": 0.4,
@@ -1137,7 +1209,7 @@
         { "at": "s14_07+0.4", "actor": "thin", "lookAt": "eldest" },
         { "at": "s14_07+0.5", "actor": "stout", "lookAt": "eldest" },
         { "at": "s14_08", "actor": "trinh", "emotion": "laughing" },
-        { "at": "s14_08+0.2", "actor": "trinh", "action": "run", "to": [1.3, 0.1], "speed": 0.8 },
+        { "at": "s14_08+0.2", "actor": "trinh", "action": "run", "to": [1.4, 1], "speed": 0.8 },
         { "at": "s14_08+0.4", "actor": "writer", "emotion": "happy" }
       ],
       "shots": [
@@ -1151,6 +1223,15 @@
         { "at": "s14_08-0.05", "size": "wide", "x": 0.6, "width": 5.6 }
       ],
       "props": [
+        { "at": -1, "image": "kiln-floor", "x": 0, "y": -3.512, "z": 0.7, "width": 9, "rotate": [-90, 0, 0] },
+        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.8, "width": 9, "rotate": [0, 0, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": -4.44, "z": 0.62, "width": 7, "rotate": [0, 90, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": 4.44, "z": 0.62, "width": 7, "rotate": [0, -90, 0] },
+        { "at": -1, "image": "brick-stack", "x": -3.4, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": -3.3, "z": 0.8, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.5, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.25, "z": 0.85, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 1.9, "z": 0.05, "width": 1.3 },
         { "at": "s14_04+0.6", "until": "s14_07", "image": "flashlight-on", "heldBy": "trinh", "side": "right", "width": 2.4, "anchor": [0.05, 0.5], "tilt": -38, "x": 0, "y": 0, "z": 0.12, "glow": true, "moths": 5 },
         { "at": "s14_04+0.6", "until": "s14_07", "image": "light-pool", "x": 0.9, "y": -0.12, "z": 0.75, "width": 1.1, "glow": true }
       ],
@@ -1160,7 +1241,7 @@
     },
     {
       "id": "s15",
-      "background": "kiln-inside-night",
+      "background": "night-field",
       "wind": 1,
       "leadIn": 0.5,
       "leadOut": 6.5,
@@ -1216,16 +1297,25 @@
         { "at": "s15_06.end+0.6", "size": "wide", "x": -0.2, "width": 5.8 }
       ],
       "props": [
+        { "at": -1, "image": "kiln-floor", "x": 0, "y": -3.512, "z": 0.7, "width": 9, "rotate": [-90, 0, 0] },
+        { "at": -1, "image": "kiln-wall-back", "x": 0, "z": -2.8, "width": 9, "rotate": [0, 0, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": -4.44, "z": 0.62, "width": 7, "rotate": [0, 90, 0] },
+        { "at": -1, "image": "kiln-wall-side", "x": 4.44, "z": 0.62, "width": 7, "rotate": [0, -90, 0] },
+        { "at": -1, "image": "brick-stack", "x": -3.4, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": -3.3, "z": 0.8, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.5, "z": -1.55, "width": 1.15 },
+        { "at": -1, "image": "brick-stack", "x": 3.25, "z": 0.85, "width": 1.15 },
         { "at": "s15_01+0.5", "until": "s15_06.end-0.4", "image": "flashlight-on", "heldBy": "trinh", "side": "right", "width": 2.4, "anchor": [0.05, 0.5], "tilt": -42, "x": 0, "y": 0, "z": 0.12, "glow": true, "moths": 5 },
         { "at": "s15_01+0.5", "image": "light-pool", "x": 0, "y": -0.14, "z": 0.78, "width": 1.5, "glow": true },
         { "at": "s15_03.end+0.05", "image": "evidence-pile", "x": 0, "z": 0.8, "width": 0.46, "glow": true },
         { "at": "s15_06.end+0.1", "image": "notebook", "heldBy": "trinh", "side": "left", "width": 0.34, "y": 0.07, "z": 0.1, "x": 0.03 }
       ],
       "titles": [
-        { "at": "s15_06.end+1.4", "until": "end", "text": "HẾT", "fontSize": 170, "y": 330, "subtext": "Vụ án khép lại" },
+        { "at": "s15_06.end+1.4", "until": "end", "text": "HẾT", "fontSize": 150, "y": 200, "subtext": "Vụ án khép lại" },
         { "at": "s15_06.end+1.4", "until": "end", "kind": "credit", "text": "Nhạc: Kevin MacLeod (incompetech.com), CC BY 4.0" },
-        { "at": "s15_06.end+1.4", "until": "end", "kind": "credit", "y": 100, "text": "Carefree · Fluffing a Duck · Life of Riley · Sneaky Snitch" },
-        { "at": "s15_06.end+1.4", "until": "end", "kind": "credit", "y": 140, "text": "Monkeys Spinning Monkeys · Mystic Force · Happy Happy Game Show" }
+        { "at": "s15_06.end+1.4", "until": "end", "kind": "credit", "y": 100, "text": "Carefree · Fluffing a Duck · Life of Riley" },
+        { "at": "s15_06.end+1.4", "until": "end", "kind": "credit", "y": 140, "text": "Sneaky Snitch · Mystic Force" },
+        { "at": "s15_06.end+1.4", "until": "end", "kind": "credit", "y": 180, "text": "Monkeys Spinning Monkeys · Happy Happy Game Show" }
       ],
       "sounds": [
         { "at": "s15_03.end+0.05", "name": "sparkle", "volume": 0.5 },

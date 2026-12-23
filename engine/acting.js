@@ -13,12 +13,13 @@ export class Performer {
   _chuyen_dong() { // nối các đoạn di chuyển và quay thành một dãy không chồng nhau
     this.segments = []; let x = this.x, z = this.z, h = this.huong ?? 0, ban = 0; const H = this.H;
     for (const v of this.viec.filter((v) => ['walk', 'run', 'turn'].includes(v.action)).sort((a, b) => a.t - b.t)) {
+      const gait = { ...this.gait, ...v.gait }, sai = v.stride ?? (gait.straight ? 0.14 : undefined);
       let t = max(v.t, ban);
       if (v.action === 'turn') { let den = typeof v.to === 'number' ? v.to : this._huong_toi(v.to, x, z, t); const g = shortestAngle(den - h); if (abs(g) < 2) continue; const d = v.duration ?? 0.42 + abs(g) / 300; this.segments.push({ k: 'turn', t0: t, t1: t + d, x, z, h0: h, h1: h + g }); h += g; ban = t + d * 0.92; continue; }
       const [tx, tz] = Array.isArray(v.to) ? v.to : [v.to, z], L = hypot(tx - x, tz - z); if (L < 0.02) continue;
       const den = atan2(tx - x, tz - z) * DO, g = shortestAngle(den - h); if (abs(g) > 12) { const d = 0.36 + abs(g) / 340; this.segments.push({ k: 'turn', t0: t, t1: t + d, x, z, h0: h, h1: h + g }); t += d * 0.62; } h += g;
-      const chay = v.action === 'run', chu = (chay ? D.runDistance() : D.walkDistance(v.stride)) * (this.Hc || H), nhip = (chay ? 1.45 : 0.98) * (v.speed ?? 1), d = max(L / (chu * nhip), 0.35), n = max(0.5, Math.round((L / chu) * 2) / 2); // số chu kỳ chẵn nửa bước để dừng khép chân
-      this.segments.push({ k: chay ? 'run' : 'walk', t0: t, t1: t + d, x, z, tx, tz, h1: h, n, sai: ((L / (n * (this.Hc || H))) * (chay ? 0.40 / 1.95 : D.WALK.tru / 2)), gait: v.gait || {} }); x = tx; z = tz; ban = t + d;
+      const chay = v.action === 'run', chu = (chay ? D.runDistance() : D.walkDistance(sai)) * (this.Hc || H), nhip = (chay ? 1.45 : 0.98) * (v.speed ?? 1), d = max(L / (chu * nhip), 0.35), n = max(0.5, Math.round((L / chu) * 2) / 2); // số chu kỳ chẵn nửa bước để dừng khép chân
+      this.segments.push({ k: chay ? 'run' : 'walk', t0: t, t1: t + d, x, z, tx, tz, h1: h, n, sai: ((L / (n * (this.Hc || H))) * (chay ? 0.40 / 1.95 : D.WALK.tru / 2)), gait }); x = tx; z = tz; ban = t + d;
     }
   }
   _huong_toi(toi, x, z, t) { if (toi === 'camera' || toi == null) return 0; const p = Array.isArray(toi) ? toi : this.ai(toi).positionAt(t); return atan2(p[0] - x, p[1] - z) * DO; }
@@ -32,7 +33,7 @@ export class Performer {
       if (d.k === 'turn') { if (t >= d.t0) { if (t < d.t1) dang_quay = D.turn(t - d.t0, d.t1 - d.t0, d.h0, d.h1); h = t < d.t1 ? dang_quay.xoay : d.h1; } continue; }
       if (t >= d.t0) h = dang_quay ? h : d.h1;
       const k = min(D.smooth(t, d.t0 - 0.16, d.t0 + 0.14), 1 - D.smooth(t, d.t1 - 0.12, d.t1 + 0.22)); if (k <= 0) continue;
-      const u = min(1, max(0, (t - d.t0) / (d.t1 - d.t0))), pha = 0.31 + u * d.n; di = max(di, k); p = D.blendPose(p, d.k === 'run' ? D.run(pha, { stride: d.sai }) : D.walk(pha, { stride: d.sai, ...d.gait }), k);
+      const u = min(1, max(0, (t - d.t0) / (d.t1 - d.t0))), pha = 0.31 + u * d.n; di = max(di, k); p = D.blendPose(p, d.k === 'run' ? D.run(pha, { ...d.gait, stride: d.sai }) : D.walk(pha, { stride: d.sai, ...d.gait }), k);
     }
     p.goc.x = x; p.goc.y += this.y ?? 0; p.goc.z = z; if (dang_quay) p = D.applyTurn(p, dang_quay); else p.goc.xoay = h;
     // tay nói chuyện tự động khi có lời mà không được giao cử chỉ

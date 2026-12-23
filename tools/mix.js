@@ -34,12 +34,15 @@ const loudness = (file) => JSON.parse(runFfmpeg(['-hide_banner', '-i', file, '-a
 
 export function mixFilm(film, { picture, out, from = 0, to }) {
   const cues = loadCues(film); if (cues.missing.length) throw new Error(`thiếu giọng: ${cues.missing.join(', ')}. Chạy node tools/voice.js ${film} trước.`);
-  to ??= cues.duration; const base = out.replace(/\.\w+$/, ''), wav = base + '.audio.wav', { inputs, graph } = mixGraph(film, cues, from, to); fs.mkdirSync(path.dirname(out), { recursive: true });
+  to ??= cues.duration; const base = out.replace(/\.\w+$/, ''), wav = base + '.audio.wav', graphFile = base + '.graph.txt', { inputs, graph } = mixGraph(film, cues, from, to); fs.mkdirSync(path.dirname(out), { recursive: true });
   try {
-    runFfmpeg(['-y', '-v', 'error', ...inputs, '-filter_complex', graph, '-map', '[out]', wav]);
+    // Windows giới hạn dòng lệnh 32.767 ký tự, phim dài sẽ vượt: đọc bộ lọc từ file (cú pháp -/ cần FFmpeg 7+; máy Linux có thể cũ hơn nhưng không bị giới hạn này).
+    // shortcut: danh sách file vào vẫn nằm trên dòng lệnh, phim quá khoảng 350 tiếng thì trộn thành từng đoạn
+    const windows = process.platform === 'win32'; if (windows) fs.writeFileSync(graphFile, graph);
+    runFfmpeg(['-y', '-v', 'error', ...inputs, ...(windows ? ['-/filter_complex', graphFile] : ['-filter_complex', graph]), '-map', '[out]', wav]);
     const d = loudness(wav), level = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${d.input_i}:measured_TP=${d.input_tp}:measured_LRA=${d.input_lra}:measured_thresh=${d.input_thresh}:offset=${d.target_offset},aresample=48000`;
     runFfmpeg(['-y', '-v', 'error', '-i', picture, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', level, '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
-  } finally { fs.rmSync(wav, { force: true }); }
+  } finally { fs.rmSync(wav, { force: true }); fs.rmSync(graphFile, { force: true }); }
   fs.writeFileSync(base + '.srt', toSrt(cues.dialogue, from, to)); const r = loudness(out); console.log('ghi', relative(out), `· độ to ${r.input_i} LUFS · đỉnh ${r.input_tp} dBTP`);
 }
 

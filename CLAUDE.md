@@ -58,7 +58,8 @@ Mô hình và giọng không đổi thì tự bỏ qua. Xem trực tiếp bằng
 - Lời thoại được gửi tới máy chủ TTS bên thứ ba. Hỏi người dùng về nội dung mật rồi mới đặt `"allowExternalTts": true`. Bản thu thật đặt ở `input/<film>/recordings/<id>.wav` sẽ được dùng thay giọng máy.
 - Xóa `output/` là mất luôn giọng đã tạo, lần sau phải gọi lại máy chủ TTS.
 - Chỉ có hai giọng Việt gốc (nam, nữ); các vai khác nhau nhờ chỉnh cao độ, tốc độ (bảng `VOICES` trong `tools/voice.js`).
-- Nền có gió: `"wind": 0..1` ở cảnh; thiêu thân: `"moths": [[x, y, số con]]` theo tọa độ ảnh nền, hoặc `"moths": 5` ở đạo cụ. Đạo cụ cầm tay: `anchor` là điểm trên ảnh khớp vào bàn tay. Màu đêm phủ lên nhân vật: `lightColor`; đứng cao hơn mặt đất: `y` trong `cast`; nền của phong cách kia: `backgroundStyle` ở đầu phim. Tiếng nền chạy chồng dưới nhạc: `"layer": true` trong `music`.
+- Nền có gió: `"wind": 0..1` ở cảnh; thiêu thân: `"moths": [[x, y, số con]]` theo tọa độ ảnh nền, hoặc `"moths": 5` ở đạo cụ. Đạo cụ cầm tay: `anchor` là điểm trên ảnh khớp vào bàn tay. Màu đêm phủ lên nhân vật: `lightColor`; đứng cao hơn mặt đất: `y` trong `cast`; đi thẳng chân cho cả phim: `"gait": { "straight": 1 }` ở đầu phim, từng cú đi ghi đè bằng `gait` riêng; nền của phong cách kia: `backgroundStyle` ở đầu phim. Tường, sàn đứng yên trong cảnh: đạo cụ có `rotate: [x, y, z]` (độ), không có thì đạo cụ luôn quay mặt về máy. Tiếng nền chạy chồng dưới nhạc: `"layer": true` trong `music`.
+- Nhân vật mới xuất hiện (kể cả chỉ nghe tiếng) phải có thẻ giới thiệu ngay lúc đó: `"kind": "card"` trong `titles`, gồm `name`, `stats: [[nhãn, giá trị, phần trăm]]`, `color`, `side`, `y`. Chụp ảnh xem thẻ có che đầu ai không.
 - Nhạc Kevin MacLeod phải ghi nguồn trên phim (`"kind": "credit"` trong `titles`).
 - Sau mỗi lần sửa hình, mở ảnh ra xem; lệnh chạy xong chưa chứng minh hình đúng.
 - Mỗi lúc chỉ chạy một lệnh dựng hình.

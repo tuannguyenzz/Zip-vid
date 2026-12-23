@@ -292,13 +292,5 @@ seed(81); { // cổng nhà cụ Nghị
   b += `<path d="M236 -430H262V-404" stroke="#2a2440" stroke-width="8" fill="none"/><path d="M244 -372Q244 -404 262 -404Q280 -404 280 -372L288 -360H236Z" fill="#e0b04f"/><circle cx="262" cy="-354" r="8" fill="#b57e2c"/><path d="M262 -350Q254 -260 262 -176" stroke="#e8dcc0" stroke-width="6" fill="none"/><path d="M252 -178H272L268 -150H256Z" fill="#c4574e"/></g>`;
   save("village-gate-night-near", b + paving("g", "#56506e", "#2f2c4a", "#454060") + tufts(26, 862, 892, ["#27506a", "#1f4056"]));
 }
-seed(82); { // trong lòng lò gạch, lộ thiên
-  let b = nightSky() + stars(40, 210); save("kiln-inside-night-back", b); b = ""; for (const x of [90, 150, 215, 1040, 1100, 1690, 1760, 1830]) b += stalk(x, 420, -20 + R(0, 90), R(14, 20), DEM_XA, R(-0.8, 0.8)); save("kiln-inside-night-wind", b); b = ""; const row = (y, h, x0, x1, dx) => { let o = ""; for (let x = x0; x < x1; x += dx) o += `<rect x="${n(x + 3)}" y="${n(y + 3)}" width="${n(dx - 6)}" height="${n(h - 6)}" rx="5" fill="${pick(["#8a5568", "#7c4b60", "#966070", "#6f4258"])}"/>`; return o; };
-  b += `<path d="M0 262L240 236L520 256L860 230L1200 254L1560 234L1920 260V880H0Z" fill="#43283c"/>`; for (let r = 0; r < 13; r++) b += row(262 + r * 46, 46, -60 + (r % 2) * 58, W + 60, 116);
-  b += `<rect y="262" width="${W}" height="600" fill="#141b3c" opacity=".28"/><path d="M1420 862V520Q1530 440 1640 520V862Z" fill="#0f1533"/><path d="M1420 862V520Q1530 440 1640 520V862" stroke="#a87082" stroke-width="18" fill="none"/><path d="M1440 760Q1530 740 1620 762V862H1440Z" fill="#27405c"/>`;
-  b += ground("#6d5266", "#3b2b45", "g"); let l = ""; for (let i = 0; i < 90; i++) { const x = R(0, W), y = R(872, 1040); l += `M${n(x)} ${n(y)}l${n(R(-34, 34))} ${n(R(-8, 8))}`; } b += `<path d="${l}" stroke="#b99a6c" stroke-width="4" stroke-linecap="round" opacity=".7"/>`;
-  for (const [x, y, a] of [[210, 884, -6], [300, 896, 10], [250, 862, 4], [1150, 880, -9], [1790, 890, 7]]) b += `<rect x="${x}" y="${y - 30}" width="86" height="32" rx="5" fill="#966070" transform="rotate(${a} ${x} ${y})"/>`;
-  save("kiln-inside-night-near", b);
-}
 
 console.log("nền:", fs.readdirSync(path.join(OUT, "toon")).length, "lớp x 2 phong cách");
