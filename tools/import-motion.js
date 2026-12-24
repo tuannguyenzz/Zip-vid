@@ -1,6 +1,7 @@
 // Lấy clip chuyển động CC0 của Mesh2Motion, đổi sang tư thế của phim (poses.js) và ghi assets/motions/<clip>.json.
 //   node tools/import-motion.js idle-talking greeting ...
 //   node tools/import-motion.js --full walk=Walk_Loop crouch-walk=Crouch_Fwd_Loop ...   (cả hông và chân, từ Universal Animation Library của Quaternius, CC0)
+//   node tools/import-motion.js --blender greet-audience=duong/dan/file.glb   (động tác tự diễn trong Blender trên cùng bộ xương; khung 0 là dáng nghỉ, diễn từ khung 4)
 // Tay được đổi thành điểm đặt bàn tay, khuỷu, hướng ngón, hướng lòng bàn tay, độ nắm từng ngón, nên phần chống lún của character.js vẫn chạy.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,6 +64,13 @@ export async function openLibrary() {
   return { names: Object.keys(clips), open(name) { if (!clips[name]) throw new Error(`thư viện không có "${name}" (có: ${Object.keys(clips).join(', ')})`); return { duration: clips[name].duration, at(t) { mixer.stopAllAction(); mixer.clipAction(clips[name]).play(); mixer.setTime(t); scene.updateMatrixWorld(true); return bone; } }; } };
 }
 
+// file GLB xuất từ Blender: một clip, khung 0 là dáng nghỉ chữ A, màn diễn bắt đầu sau 4 khung
+async function openPerformance(file) {
+  const data = fs.readFileSync(file), gltf = await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), ''), clip = gltf.animations[0], lead = 4 / FULL_FPS, mixer = new THREE.AnimationMixer(gltf.scene), bone = (name) => gltf.scene.getObjectByName(name === 'head' ? 'Head' : name);
+  if (!clip || !bone('spine_03')) throw new Error(`${file}: cần một clip trên bộ xương của Universal Animation Library`); mixer.clipAction(clip).play();
+  return { source: 'Tự diễn trong Blender', license: 'Của dự án', posture: [0, 0], open: (name) => { const from = name === 'A_TPose' ? 0 : lead; return { duration: clip.duration - lead, at(t) { mixer.setTime(from + t); gltf.scene.updateMatrixWorld(true); return bone; } }; } };
+}
+
 // Bàn chân đang chạm đất phải trôi đều đúng bằng tốc độ đi, không thì trượt: đo tốc độ, kéo thẳng đoạn chạm đất, chia phần lệch cho đoạn nhấc chân.
 export function plantFeet(feet, fps, loop) {
   const n = feet.l.length - 1, down = (f) => f.lift < 0.007, speeds = [];
@@ -82,31 +90,32 @@ export function plantFeet(feet, fps, loop) {
 }
 
 export async function importFullMotion(clip, name, library) {
+  const upright = library.posture ? library.posture.map((a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a / DEG)) : UPRIGHT;
   const model = library.open('A_TPose').at(0), still = new THREE.Quaternion(), curl = { l: arm(model, 'l', null, still, still), r: arm(model, 'r', null, still, still) }, inverse = (b) => turned(model(b)).invert(), rest = { pelvis: inverse('pelvis'), chest: inverse('spine_03'), head: inverse('head'), foot: { l: inverse('foot_l'), r: inverse('foot_r') } };
   const hips0 = position(model('pelvis')), ankle0 = position(model('foot_l')), ball0 = position(model('ball_l')), scale = LEG / (position(model('thigh_l')).distanceTo(position(model('calf_l'))) + position(model('calf_l')).distanceTo(ankle0)), heel = new THREE.Vector3(0, -ankle0.y, -ankle0.y * 0.75);
   const source = library.open(name), loop = /_Loop$/.test(name), count = Math.round(source.duration * FULL_FPS), frames = [], feet = { l: [], r: [] };
   const angles = (q) => { const [gap, xoay, nghieng] = euler(q).map((v) => round(v, 2)); return { gap, xoay, nghieng }; };
   for (let i = 0; i <= count; i++) {
-    const bone = source.at(Math.min((i / count) * source.duration, source.duration - 1e-4)), hips = turned(bone('pelvis')).multiply(rest.pelvis), chest = turned(bone('spine_03')).multiply(rest.chest).premultiply(UPRIGHT[0]), head = turned(bone('head')).multiply(rest.head).premultiply(UPRIGHT[1]), move = position(bone('pelvis')).sub(hips0).multiplyScalar(scale), shift = [move.x, move.y, move.z];
+    const bone = source.at(Math.min((i / count) * source.duration, source.duration - 1e-4)), hips = turned(bone('pelvis')).multiply(rest.pelvis), chest = turned(bone('spine_03')).multiply(rest.chest).premultiply(upright[0]), head = turned(bone('head')).multiply(rest.head).premultiply(upright[1]), move = position(bone('pelvis')).sub(hips0).multiplyScalar(scale), shift = [move.x, move.y, move.z];
     for (const side of ['l', 'r']) {
       const s = side === 'l' ? 1 : -1, q = turned(bone(`foot_${side}`)).multiply(rest.foot[side]), toe = new THREE.Vector3(0, 0, 1).applyQuaternion(q), pitch = -Math.asin(Math.max(-1, Math.min(1, toe.y))) * DEG, ankle = position(bone(`foot_${side}`)), ball = position(bone(`ball_${side}`)), back = heel.clone().applyQuaternion(q).add(ankle), toes = pitch > 0;
       feet[side].push({ x: Math.max(0.03, FOOT_X + (s * ankle.x - ankle0.x) * scale), z: (toes ? ball.z - (ball0.z - ankle0.z) : back.z - heel.z) * scale, lift: Math.max(0, (toes ? ball.y - ball0.y : back.y) * scale), pitch, turn: s * Math.atan2(toe.x, toe.z) * DEG });
     }
     frames.push({ hong: { sang: round(move.x), len: round(move.y), truoc: round(move.z), ...angles(hips) }, lung: angles(hips.clone().invert().multiply(chest)), dau: angles(chest.clone().invert().multiply(head)), tayL: arm(bone, 'l', curl.l, still, chest, shift), tayR: arm(bone, 'r', curl.r, still, chest, shift) });
   }
-  const speed = plantFeet(feet, FULL_FPS, loop);
+  const speed = library.posture ? 0 : plantFeet(feet, FULL_FPS, loop); // tự diễn thì chân đã khóa bằng IK
   frames.forEach((f, i) => { for (const [side, key] of [['l', 'chanL'], ['r', 'chanR']]) { const p = feet[side][i], { z, y } = footAt(p.z, p.lift, p.pitch); f[key] = { x: round(p.x), y: round(y), z: round(z), ngua: round(p.pitch, 2), xoe: round(p.turn, 2) }; } });
   // khép chân: khung hai bàn chân ngang nhau, để bước đầu và bước cuối bắt đầu từ dáng đứng
   let start = 0; if (speed) for (let i = 0; i < count; i++) if (Math.abs(feet.l[i].z - feet.r[i].z) < Math.abs(feet.l[start].z - feet.r[start].z)) start = i;
-  return { clip, source: `Quaternius Universal Animation Library: ${name}, 2600th/Kinema@${LIBRARY_COMMIT.slice(0, 8)}`, license: 'CC0-1.0', fps: FULL_FPS, full: true, ...(speed ? { distance: round(speed * source.duration), start: round(start / count) } : {}), frames };
+  return { clip, source: library.source || `Quaternius Universal Animation Library: ${name}, 2600th/Kinema@${LIBRARY_COMMIT.slice(0, 8)}`, license: library.license || 'CC0-1.0', fps: FULL_FPS, full: true, ...(speed ? { distance: round(speed * source.duration), start: round(start / count) } : {}), frames };
 }
 
-async function importAll(pairs, dir) {
-  const library = await openLibrary(); fs.mkdirSync(dir, { recursive: true });
-  for (const pair of pairs) { const [clip, name] = pair.split('='); if (!name) throw new Error(`"${pair}": viết <tên file>=<tên trong thư viện>. Có: ${library.names.join(', ')}`); const m = await importFullMotion(clip, name, library), file = path.join(dir, `${clip}.json`); fs.writeFileSync(file, JSON.stringify(m)); console.log('ghi', relative(file), m.frames.length, 'khung', m.distance ? `mỗi chu kỳ đi ${m.distance} chiều cao` : 'đứng tại chỗ'); }
+async function importAll(pairs, dir, blender) {
+  const shared = blender ? null : await openLibrary(); fs.mkdirSync(dir, { recursive: true });
+  for (const pair of pairs) { const [clip, name] = pair.split('='); if (!name) throw new Error(`"${pair}": viết <tên file>=<tên trong thư viện>. Có: ${shared?.names.join(', ')}`); const library = shared || (await openPerformance(name)), m = await importFullMotion(clip, name, library), file = path.join(dir, `${clip}.json`); fs.writeFileSync(file, JSON.stringify(m)); console.log('ghi', relative(file), m.frames.length, 'khung', m.distance ? `mỗi chu kỳ đi ${m.distance} chiều cao` : 'đứng tại chỗ'); }
 }
 
-if (isMain(import.meta.url) && process.argv[2] === '--full') await importAll(process.argv.slice(3), path.join(ROOT, 'assets', 'motions'));
+if (isMain(import.meta.url) && ['--full', '--blender'].includes(process.argv[2])) await importAll(process.argv.slice(3), path.join(ROOT, 'assets', 'motions'), process.argv[2] === '--blender');
 else if (isMain(import.meta.url)) {
   const clips = process.argv.slice(2); if (!clips.length) { console.error('cách dùng: xem đầu file tools/import-motion.js'); process.exit(2); }
   await MeshoptDecoder.ready; const model = await open('rest-pose'), dir = path.join(ROOT, 'assets', 'motions'); fs.mkdirSync(dir, { recursive: true });

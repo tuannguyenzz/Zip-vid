@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | `music/*.mp3` (trừ `night-ambience`) | Kevin MacLeod, incompetech.com | CC BY 4.0 | Ghi tên bài và tác giả **trên phim** |
 | `music/night-ambience.mp3` (dế, ếch, cóc, gió) | Tự tổng hợp bằng mã | Của dự án | |
+| `motions/greet-audience.json` | Tự diễn trong Blender 5.3.1 trên bộ xương Universal Animation Library (Quaternius, CC0) | Của dự án | |
 | `sfx/`: các file có tên trong `sfx/CREDITS.md` | Pixabay, lấy qua HyperFrames | Pixabay Content License | Không bắt buộc ghi nguồn |
 | `sfx/`: gong, footstep, thud, pluck, crash, thunder, heartbeat | Có từ phim Cây Tre | Chưa có hồ sơ nguồn | Kiểm tra lại trước khi phát hành công khai |
 | `fonts/Baloo2.ttf` | Google Fonts | OFL | Giữ file OFL đi kèm |
